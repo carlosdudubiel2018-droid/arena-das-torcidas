@@ -39,6 +39,7 @@ h2{font-family:var(--display);font-weight:800;font-size:26px;margin:22px 0 8px}
 .chip img,.chip .ph{width:34px;height:34px;object-fit:contain}
 .chip small{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58px}
 .chip.on{border-color:var(--flood);box-shadow:0 0 0 2px var(--flood) inset}
+.cr{background:#fff;border-radius:50%;padding:3px;box-sizing:border-box}
 .ph{display:grid;place-items:center;border-radius:50%;font-size:11px;font-weight:800;color:#fff}
 .modes{display:flex;gap:6px;margin:4px 0 8px;background:var(--panel);border:1px solid var(--faint);border-radius:12px;padding:4px}
 .modes button{flex:1;border:0;border-radius:9px;padding:9px 6px;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:13px;cursor:pointer}
@@ -48,14 +49,15 @@ h2{font-family:var(--display);font-weight:800;font-size:26px;margin:22px 0 8px}
 .scene{position:relative;flex:1;min-width:0;height:min(70vh,600px);overflow:auto;border-radius:16px;border:1px solid var(--faint);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .free{flex:0 0 42px;display:flex;align-items:center;justify-content:center;color:#3c5068;font-size:13px;writing-mode:vertical-rl;letter-spacing:.35em;user-select:none}
 .canvas{position:relative;display:flex}
-.gutter{position:sticky;left:0;flex:0 0 84px;z-index:4;background:linear-gradient(90deg,rgba(4,8,18,.6),rgba(4,8,18,.25))}
+.gutter{position:sticky;left:0;flex:0 0 132px;z-index:4;background:linear-gradient(90deg,rgba(4,8,18,.6),rgba(4,8,18,.25))}
 .lane-in{position:relative;flex:0 0 auto}
 .mark{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.32);pointer-events:none}
-.mlab{position:absolute;left:5px;right:3px;transform:translateY(50%);font-size:10px;line-height:1.15;color:#fff;text-shadow:0 1px 2px #000}
+.mlab{position:absolute;left:4px;right:3px;transform:translateY(50%);display:flex;align-items:center;gap:5px;font-size:10px;line-height:1.15;color:#fff;text-shadow:0 1px 2px #000}
 .mlab b{display:block;font-size:11px}
-.mlab .ic{display:block;height:24px;margin-bottom:1px}
-.mlab .ic svg{height:24px;width:auto;display:block}
-.mlab .em{font-size:18px;line-height:24px}
+.mlab .ic{flex:0 0 28px;height:28px;display:flex;align-items:center;justify-content:center}
+.mlab .ic svg{width:28px;height:auto;display:block}
+.mlab .em{font-size:20px;line-height:1}
+.mlab .tx{min-width:0}
 .tower{position:absolute;bottom:0;width:56px}
 .stack{position:absolute;left:6px;width:44px;background-repeat:repeat-y;background-position:center bottom;background-size:44px auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 .ttop{position:absolute;left:-12px;width:80px;text-align:center;font-family:var(--display);font-weight:800;font-size:15px;color:#fff;text-shadow:0 1px 3px #000;padding-bottom:4px;white-space:nowrap}
@@ -119,28 +121,37 @@ const SVG={
  sat:'<svg viewBox="0 0 64 30"><g fill="#2f62c8" stroke="#cfe0ff" stroke-width=".6"><rect x="2" y="9" width="20" height="12"/><rect x="42" y="9" width="20" height="12"/></g><path d="M7 9v12M12 9v12M17 9v12M47 9v12M52 9v12M57 9v12" stroke="#9fc0ff" stroke-width=".6"/><rect x="22" y="14" width="20" height="2" fill="#ccc"/><rect x="25" y="8" width="14" height="14" rx="2" fill="#e8c34a" stroke="#8a6d10" stroke-width=".7"/><path d="M32 8c-6-1-8-6-6-8 3 2 8 4 6 8z" fill="#eee" stroke="#999" stroke-width=".6"/></svg>',
  hubble:'<svg viewBox="0 0 64 30"><g fill="#2f62c8" stroke="#cfe0ff" stroke-width=".6"><rect x="20" y="1" width="24" height="7"/><rect x="20" y="22" width="24" height="7"/></g><rect x="10" y="9" width="44" height="12" rx="5" fill="#d8d8d8" stroke="#888" stroke-width=".7"/><rect x="48" y="9" width="8" height="12" rx="2" fill="#555"/><circle cx="57" cy="15" r="4" fill="#222" stroke="#999" stroke-width=".6"/></svg>',
  plane:'<span class="em">✈️</span>',mount:'<span class="em">🏔️</span>',tower:'<span class="em">🗼</span>',city:'<span class="em">🏙️</span>',cristo:'<span class="em">⛪</span>',
- ozone:'<span class="em">☁️</span>',space:'<span class="em">✨</span>',earth:'<span class="em">🌍</span>',rocket:'<span class="em">🚀</span>'};
+ balloon:'<span class="em">🎈</span>',meteor:'<span class="em">☄️</span>',astro:'<span class="em">👨‍🚀</span>',earth:'<span class="em">🌍</span>',rock:'<span class="em">🪨</span>',walk:'<span class="em">🚶</span>',flag:'<span class="em">🚩</span>',scale:'<span class="em">⚖️</span>',rocket:'<span class="em">🚀</span>',
+ aurora:'<svg viewBox="0 0 40 28"><path d="M2 22C8 8 14 20 20 9s12 9 18-3" fill="none" stroke="#5dffb0" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M2 26C9 14 15 24 21 14s11 8 17 0" fill="none" stroke="#c56bff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/></svg>',
+ belt:'<svg viewBox="0 0 40 28"><ellipse cx="20" cy="14" rx="18" ry="10" fill="none" stroke="#ff9d5c" stroke-width="2.4" opacity=".9"/><ellipse cx="20" cy="14" rx="12" ry="6.5" fill="none" stroke="#ffd36b" stroke-width="2" opacity=".9"/><circle cx="20" cy="14" r="4" fill="#3d8bff"/></svg>',
+ earths:'<svg viewBox="0 0 24 40"><g stroke="#cfe6ff" stroke-width=".8"><circle cx="12" cy="34" r="5" fill="#2d7fe0"/><circle cx="12" cy="24" r="5" fill="#2d7fe0"/><circle cx="12" cy="14" r="5" fill="#2d7fe0"/><circle cx="12" cy="5" r="4.5" fill="#2d7fe0"/></g><g fill="#4bbf6a"><circle cx="10" cy="33" r="2"/><circle cx="14" cy="23" r="2"/><circle cx="10" cy="13" r="2"/></g></svg>'};
 const LANDMARKS=[
  {m:38,n:'Cristo Redentor',d:'38 m',i:'cristo'},
  {m:330,n:'Torre Eiffel',d:'330 m',i:'tower'},
  {m:828,n:'Burj Khalifa',d:'828 m',i:'city'},
  {m:8849,n:'Everest',d:'8.849 m',i:'mount'},
- {m:11000,n:'Avião',d:'11 km',i:'plane'},
- {m:25000,n:'Camada de ozônio',d:'25 km',i:'ozone'},
- {m:100000,n:'Começa o espaço',d:'100 km',i:'space'},
- {m:408000,n:'Estação Espacial',d:'408 km',i:'iss'},
- {m:540000,n:'Telescópio Hubble',d:'540 km',i:'hubble'},
- {m:20200000,n:'Satélites GPS',d:'20.200 km',i:'sat'},
+ {m:11000,n:'Avião',d:'cerca de 11 km',i:'plane'},
+ {m:35000,n:'Balão meteorológico',d:'cerca de 35 km',i:'balloon'},
+ {m:90000,n:'Estrelas cadentes',d:'cerca de 80 a 100 km',i:'meteor'},
+ {m:200000,n:'Aurora boreal',d:'cerca de 100 a 300 km',i:'aurora'},
+ {m:408000,n:'Estação Espacial',d:'cerca de 408 km',i:'iss'},
+ {m:540000,n:'Telescópio Hubble',d:'cerca de 540 km',i:'hubble'},
+ {m:1400000,n:'Recorde de astronautas em órbita',d:'cerca de 1.400 km',i:'astro'},
+ {m:3000000,n:'Cinturão de Van Allen',d:'cerca de 3.000 km',i:'belt'},
+ {m:12742000,n:'Uma Terra de altura',d:'12.742 km',i:'earth'},
+ {m:32000000,n:'Asteroide Apophis passa aqui em 2029',d:'cerca de 32.000 km',i:'rock'},
  {m:35786000,n:'Satélites de TV',d:'35.786 km',i:'sat'},
- {m:96100000,n:'1/4 do caminho',d:'96.100 km',i:'rocket'},
- {m:192200000,n:'Metade do caminho',d:'192.200 km',i:'rocket'},
- {m:288300000,n:'3/4 do caminho',d:'288.300 km',i:'rocket'}];
+ {m:40075000,n:'Uma volta ao mundo em pé',d:'40.075 km',i:'walk'},
+ {m:127000000,n:'10 Terras empilhadas',d:'cerca de 127.000 km',i:'earths'},
+ {m:192000000,n:'Meio do caminho',d:'cerca de 192.000 km',i:'flag'},
+ {m:326000000,n:'Ponto de equilíbrio entre Terra e Lua',d:'cerca de 326.000 km',i:'scale'},
+ {m:406771000,n:'Acima da Lua: recorde humano, Artemis II (2026)',d:'406.771 km',i:'rocket',above:true}];
 const PAL={E0131C:[224,19,28],'2b2b2b':[43,43,43],ffffff:[255,255,255],'0A8F3C':[10,143,60],'35a7e8':[53,167,232],'1f4fd8':[31,79,216]};
 const SHIRT={flamengo:'E0131C',corinthians:'2b2b2b',palmeiras:'0A8F3C','sao-paulo':'ffffff',santos:'ffffff',vasco:'2b2b2b',botafogo:'2b2b2b',gremio:'35a7e8',cruzeiro:'1f4fd8',bahia:'1f4fd8',internacional:'E0131C','atletico-mg':'2b2b2b',fluminense:'0A8F3C',sport:'E0131C',fortaleza:'1f4fd8',ceara:'2b2b2b',vitoria:'E0131C','santa-cruz':'2b2b2b',coritiba:'0A8F3C',goias:'0A8F3C',nautico:'E0131C','athletico-pr':'E0131C',paysandu:'35a7e8',remo:'1f4fd8',juventude:'0A8F3C',chapecoense:'0A8F3C',avai:'1f4fd8',criciuma:'ffffff'};
 const fmtInt=n=>Number(n||0).toLocaleString('pt-BR');
 const fmtM=m=>m>=1000?(m/1000).toLocaleString('pt-BR',{maximumFractionDigits:m>=100000?0:1})+' km':fmtInt(m)+' m';
 function shirt(t){if(SHIRT[t.id])return SHIRT[t.id];const h=String(t.color1||'#E0131C').replace('#','');const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)||0);let best='E0131C',bd=1e9;for(const[k,v] of Object.entries(PAL)){const d=(v[0]-c[0])**2+(v[1]-c[1])**2+(v[2]-c[2])**2;if(d<bd){bd=d;best=k}}return best}
-function crestHTML(t){const p=(window.CRESTS||{})[t.id];if(p)return `<img src="/${p}" alt="" decoding="async">`;const c=t.color1||'#556';return `<span class="ph" style="background:${c}">${(t.short||t.name||'?').slice(0,3)}</span>`}
+function crestHTML(t){const p=(window.CRESTS||{})[t.id];if(p)return `<img class="cr" src="/${p}" alt="" decoding="async">`;const c=t.color1||'#556';return `<span class="ph" style="background:${c}">${(t.short||t.name||'?').slice(0,3)}</span>`}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // tower tiles: fixed random order of the 10 models per team (same team = same order every visit)
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
@@ -162,7 +173,7 @@ const BASE=46;
 let MODE='real',D,TEAMS=[],showAll=false,sel=null,SC={};
 function buildScale(){
  if(MODE==='lua'){
-  const PX=230,TOP=330,y=m=>BASE+PX*Math.log10(Math.max(1,m));
+  const PX=240,TOP=420,y=m=>BASE+PX*Math.log10(Math.max(1,m));
   SC={y,H:Math.ceil(y(D.goal_m)+TOP),moonY:y(D.goal_m),cut:null,max:D.goal_m};
  }else{
   const vh=(document.getElementById('scene')||{}).clientHeight||560;
@@ -171,8 +182,13 @@ function buildScale(){
  }
 }
 function visibleMarks(){
- const out=[];let last=-1e9;
- for(const l of LANDMARKS){if(l.m>SC.max)continue;const y=SC.y(l.m);if(MODE==='real'&&y-last<40)continue;if(MODE==='lua'&&y>SC.moonY-20)continue;const ly=MODE==='real'?y:Math.max(y,last+50);out.push({...l,ly});last=ly}
+ const out=[];let last=-1e9;const GAP=MODE==='lua'?44:40;
+ for(const l of LANDMARKS){
+  if(l.above){if(MODE==='lua')out.push({...l,ly:SC.moonY+300,noline:true});continue}
+  if(l.m>SC.max)continue;const y=SC.y(l.m);
+  if(MODE==='real'){if(y-last<GAP)continue;out.push({...l,ly:y});last=y;continue}
+  if(y>SC.moonY-24)continue;
+  const ly=Math.max(y,last+GAP);out.push({...l,ly});last=ly}
  return out;
 }
 async function rpc(fn,body={}){const r=await fetch(CONFIG.SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:'Bearer '+CONFIG.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
@@ -186,11 +202,11 @@ function sceneHTML(){
   :`linear-gradient(to top,#8fd3ff 0%,#5fb6f0 ${p(Math.min(SC.max*.2,3000))},#2f7fd0 ${p(Math.min(SC.max*.5,11000))},#173f8a ${p(Math.min(SC.max*.9,30000))},#0b1a40 ${top.toFixed(1)}%,#02040a 100%)`;
  const marks=visibleMarks(),lead=TEAMS[0];
  return `
- <div class="canvas" style="height:${H}px;width:${laneW+84}px;background:${sky}">
+ <div class="canvas" style="height:${H}px;width:${laneW+132}px;background:${sky}">
   <div class="stars" style="height:${(100-top).toFixed(1)}%"></div>
-  <div class="gutter" style="height:${H}px">${marks.map(l=>`<div class="mlab" style="bottom:${l.ly}px"><span class="ic">${SVG[l.i]||''}</span><b>${l.n}</b>${l.d}</div>`).join('')}</div>
+  <div class="gutter" style="height:${H}px">${marks.map(l=>`<div class="mlab" style="bottom:${l.ly}px"><span class="ic">${SVG[l.i]||''}</span><span class="tx"><b>${l.n}</b>${l.d}</span></div>`).join('')}</div>
   <div class="lane-in" style="width:${laneW}px;height:${H}px">
-   ${marks.map(l=>`<div class="mark" style="bottom:${SC.y(l.m)}px"></div>`).join('')}
+   ${marks.filter(l=>!l.noline).map(l=>`<div class="mark" style="bottom:${SC.y(l.m)}px"></div>`).join('')}
    ${SC.cut?`<div class="cut" style="bottom:${SC.cut}px">✂ daqui até a Lua ainda faltam ${lead?fmtM(D.goal_m-lead.meters):''}</div>`:''}
    <div class="moonbox" style="bottom:${MODE==='lua'?SC.moonY+8:SC.moonY-85}px;right:auto;width:${Math.max(200,((document.getElementById('scene')||{}).clientWidth||300)-84)}px"><div class="moon"></div><div class="moonlab">🌕 A LUA<small>objetivo final · 384.400 km</small></div></div>
    <div class="ground"></div>
@@ -270,7 +286,7 @@ function focusTeam(id,quiet){
  const i=TEAMS.findIndex(t=>t.id===id),t=TEAMS[i];if(!t)return;
  const tw=document.getElementById('tw-'+id),sc=document.getElementById('scene');
  if(tw&&sc){const topY=sc.scrollHeight-(SC.y(t.meters)+BASE);
-  sc.scrollTo({left:Math.max(0,84+tw.offsetLeft-sc.clientWidth/2+28),top:Math.max(0,topY-sc.clientHeight*.4),behavior:'smooth'});
+  sc.scrollTo({left:Math.max(0,132+tw.offsetLeft-sc.clientWidth/2+28),top:Math.max(0,topY-sc.clientHeight*.4),behavior:'smooth'});
   const r=sc.getBoundingClientRect();if(!quiet&&(r.top<0||r.bottom>innerHeight))window.scrollTo({top:r.top+scrollY-90,behavior:'smooth'});}
  if(quiet)return;
  let msg;
