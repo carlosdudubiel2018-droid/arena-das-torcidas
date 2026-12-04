@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Corrida até a Lua: cada comentário com o nome do teu time é um torcedor de 2 metros na torre. Qual torcida chega primeiro?">
+<title>Competição da vez · Arena das Torcidas</title>
+<meta name="theme-color" content="#09121f">
+<style>
+@font-face{font-family:"Saira Condensed";src:url("/assets/arte-cc0/saira-condensed-800.ttf") format("truetype");font-weight:800;font-display:swap}
+:root{--night:#09121f;--panel:#101e30;--chalk:#edf2f8;--muted:#a2afbe;--faint:#2b3d51;--flood:#ffcf4a;--ink:#151a21;--live:#ff5d5d;
+--display:"Saira Condensed","Arial Narrow",Impact,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--night);color:var(--chalk);font-family:var(--body);-webkit-text-size-adjust:100%}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;max-width:760px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:.02em;line-height:.95}
+.brand img{width:34px;height:34px}
+.back{font-size:13px;color:var(--muted);text-decoration:none;border:1px solid var(--faint);padding:7px 11px;border-radius:999px;white-space:nowrap}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.08em;color:#fff;background:var(--live);padding:4px 10px;border-radius:999px;text-transform:uppercase}
+.live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:p 1.2s infinite}
+.live.ended{background:#4b5b70}.live.ended i{display:none}
+@keyframes p{50%{opacity:.25}}
+.kicker{color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:12px 0 2px}
+h1{font-family:var(--display);font-weight:800;font-size:44px;line-height:.92;margin:0}
+h1 em{font-style:normal;color:var(--flood)}
+.rule{color:var(--muted);font-size:15px;line-height:1.45;margin:10px 0 6px}
+.upd{font-size:12px;color:var(--muted)}
+.champ{margin-top:12px;background:linear-gradient(90deg,#ffcf4a,#ffe58f);color:var(--ink);border-radius:14px;padding:12px 14px;font-weight:800;font-family:var(--display);font-size:24px;display:none}
+.stats{display:flex;gap:8px;margin:14px 0 4px}
+.stat{flex:1;background:var(--panel);border:1px solid var(--faint);border-radius:12px;padding:9px 10px}
+.stat b{display:block;font-family:var(--display);font-size:24px;line-height:1}
+.stat span{font-size:11px;color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--flood);color:var(--ink);text-decoration:none;font-family:var(--display);font-weight:800;font-size:20px;padding:11px 14px;border-radius:12px;margin:12px 0 0;text-align:center}
+h2{font-family:var(--display);font-weight:800;font-size:26px;margin:22px 0 8px}
+.find{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.find::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;background:var(--panel);border:1px solid var(--faint);border-radius:12px;padding:8px 4px;cursor:pointer;color:var(--chalk);font:inherit}
+.chip img,.chip .ph{width:34px;height:34px;object-fit:contain}
+.chip small{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58px}
+.chip.on{border-color:var(--flood);box-shadow:0 0 0 2px var(--flood) inset}
+.cr{background:#fff;border-radius:50%;padding:3px;box-sizing:border-box}
+.ph{display:grid;place-items:center;border-radius:50%;font-size:11px;font-weight:800;color:#fff}
+.modes{display:flex;gap:6px;margin:4px 0 8px;background:var(--panel);border:1px solid var(--faint);border-radius:12px;padding:4px}
+.modes button{flex:1;border:0;border-radius:9px;padding:9px 6px;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.modes button.on{background:var(--flood);color:var(--ink)}
+/* scene: narrower than the page; the free strip on the right scrolls the page */
+.scene-row{display:flex}
+.scene{position:relative;flex:1;min-width:0;height:min(70vh,600px);overflow:auto;border-radius:16px;border:1px solid var(--faint);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.free{flex:0 0 42px;display:flex;align-items:center;justify-content:center;color:#3c5068;font-size:13px;writing-mode:vertical-rl;letter-spacing:.35em;user-select:none}
+.canvas{position:relative;display:flex}
+.gutter{position:sticky;left:0;flex:0 0 92px;z-index:4;background:linear-gradient(90deg,rgba(4,8,18,.6),rgba(4,8,18,.25))}
+.lane-in{position:relative;flex:0 0 auto}
+.mark{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.32);pointer-events:none}
+.mlab{position:absolute;left:3px;right:2px;transform:translateY(50%);display:flex;align-items:center;gap:3px;font-size:9px;line-height:1.12;color:#fff;text-shadow:0 1px 2px #000}
+.mlab b{display:block;font-size:9.5px}
+.mlab .ic{flex:0 0 20px;height:22px;display:flex;align-items:center;justify-content:center}
+.mlab .ic svg{width:20px;height:auto;display:block}
+.mlab .em{font-size:15px;line-height:1}
+.mlab .tx{min-width:0}
+.tower{position:absolute;bottom:0;width:56px}
+.stack{position:absolute;left:6px;width:44px;background-repeat:repeat-y;background-position:center bottom;background-size:44px auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.ttop{position:absolute;left:-12px;width:80px;text-align:center;font-family:var(--display);font-weight:800;font-size:15px;color:#fff;text-shadow:0 1px 3px #000;padding-bottom:4px;white-space:nowrap}
+.ttop img,.ttop .ph{width:26px;height:26px;object-fit:contain;display:block;margin:0 auto 2px}
+.tower.hl .stack{filter:drop-shadow(0 0 8px #ffcf4a) drop-shadow(0 0 2px #fff)}
+.tower.hl .ttop{color:var(--flood)}
+.ground{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(#3aa356,#23743a);z-index:1}
+.base{position:absolute;bottom:3px;width:56px;text-align:center;font-size:10px;font-weight:700;color:#fff;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moonbox{position:absolute;left:0;right:0;z-index:2;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.moon{width:160px;height:160px;border-radius:50%;background:radial-gradient(circle at 34% 32%,#fffdf0,#efe7c9 45%,#cbbf98 75%,#a99d77);box-shadow:0 0 50px 14px rgba(255,246,200,.45),0 0 120px 40px rgba(255,246,200,.18);position:relative}
+.moon:before,.moon:after{content:"";position:absolute;border-radius:50%;background:rgba(150,140,110,.35)}
+.moon:before{width:34px;height:34px;left:44px;top:58px}.moon:after{width:22px;height:22px;left:104px;top:96px}
+.moonlab{margin-top:10px;text-align:center;font-family:var(--display);font-weight:800;color:#fff;text-shadow:0 2px 6px #000;font-size:24px;line-height:1}
+.moonlab small{display:block;font-family:var(--body);font-weight:600;font-size:12px;color:#ffe9a3;margin-top:4px}
+.cut{position:absolute;left:0;right:0;height:46px;z-index:2;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 10px,transparent 10px 20px);border-top:2px dashed rgba(255,255,255,.5);border-bottom:2px dashed rgba(255,255,255,.5);font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;text-align:center;padding:0 8px}
+.stars{position:absolute;left:0;right:0;top:0;background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 120px 80px,#fff,transparent),radial-gradient(1.5px 1.5px at 200px 40px,#fff,transparent),radial-gradient(1px 1px at 60px 150px,#fff,transparent),radial-gradient(1px 1px at 260px 120px,#fff,transparent);background-size:300px 200px;opacity:.8;pointer-events:none}
+.hint{font-size:11px;color:var(--muted);margin:5px 0 0;line-height:1.45}
+.rank{list-style:none;margin:0;padding:0;border:1px solid var(--faint);border-radius:14px;overflow:hidden}
+.rank li{display:grid;grid-template-columns:30px 34px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--faint);background:var(--panel);cursor:pointer}
+.rank li:first-child{border-top:0}
+.rank li.hl{background:#24324a}
+.rank .pos{font-family:var(--display);font-weight:800;font-size:20px;color:var(--muted);text-align:center}
+.rank li:nth-child(1) .pos{color:#ffcf4a}.rank li:nth-child(2) .pos{color:#d6dde6}.rank li:nth-child(3) .pos{color:#e0a36b}
+.rank img,.rank .ph{width:32px;height:32px;object-fit:contain}
+.rank .nm{font-weight:700;font-size:15px;line-height:1.15}
+.rank .nm small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.rank .mt{font-family:var(--display);font-weight:800;font-size:20px;text-align:right;line-height:1}
+.rank .mt small{display:block;font-family:var(--body);font-weight:400;font-size:11px;color:var(--muted)}
+.more{display:block;width:100%;margin-top:8px;background:transparent;border:1px solid var(--faint);color:var(--chalk);padding:10px;border-radius:12px;font:inherit;cursor:pointer}
+.info{font-size:13px;color:var(--muted);line-height:1.5;background:var(--panel);border:1px solid var(--faint);border-radius:14px;padding:12px 14px}
+.past{display:none}
+.sheet{position:fixed;left:50%;transform:translate(-50%,140%);visibility:hidden;bottom:16px;width:min(92vw,520px);background:#fffef9;color:#1b2430;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .3s;z-index:20;display:flex;gap:12px;align-items:center}
+.sheet.on{transform:translate(-50%,0);visibility:visible}
+.sheet img,.sheet .ph{width:40px;height:40px;object-fit:contain;flex:0 0 auto}
+.sheet b{font-family:var(--display);font-size:22px;line-height:1}
+.sheet p{margin:3px 0 0;font-size:14px;line-height:1.35}
+.sheet .x{margin-left:auto;align-self:flex-start;background:none;border:0;font-size:20px;color:#667;cursor:pointer}
+.fab{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:18;background:var(--flood);color:var(--ink);text-decoration:none;font-weight:800;font-size:14px;padding:10px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.4);transition:opacity .2s,transform .2s}
+.fab.hide{opacity:0;transform:translateY(20px);pointer-events:none}
+.spacer{height:70px}
+.load{padding:60px 0;text-align:center;color:var(--muted)}
+.labtag{position:fixed;left:8px;bottom:8px;background:#7c3aed;color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;z-index:30;opacity:.85}
+@media (min-width:600px){h1{font-size:56px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="/"><img src="/assets/arena-simbolo-v1.png" alt="">ARENA DAS<br>TORCIDAS</a>
+ <a class="back" href="/">← Mapa da Arena</a>
+</header>
+<main class="wrap" id="app"><div class="load">Carregando a corrida…</div></main>
+<div class="sheet" id="sheet"></div>
+<a class="fab hide" id="fab" href="#" target="_blank" rel="noopener">💬 Comentar</a>
+<script src="/config.js"></script>
+<script src="/crest-map.js"></script>
+<script>
+(()=>{
+const SVG={
+ iss:'<svg viewBox="0 0 64 28"><g fill="#3b6fd8" stroke="#cfe0ff" stroke-width=".6"><rect x="1" y="2" width="9" height="10"/><rect x="1" y="16" width="9" height="10"/><rect x="12" y="2" width="9" height="10"/><rect x="12" y="16" width="9" height="10"/><rect x="43" y="2" width="9" height="10"/><rect x="43" y="16" width="9" height="10"/><rect x="54" y="2" width="9" height="10"/><rect x="54" y="16" width="9" height="10"/></g><rect x="1" y="13" width="62" height="2" fill="#ddd"/><rect x="24" y="9" width="16" height="10" rx="3" fill="#eee" stroke="#999" stroke-width=".6"/><rect x="29" y="5" width="6" height="18" rx="2" fill="#d9d9d9" stroke="#999" stroke-width=".6"/></svg>',
+ sat:'<svg viewBox="0 0 64 30"><g fill="#2f62c8" stroke="#cfe0ff" stroke-width=".6"><rect x="2" y="9" width="20" height="12"/><rect x="42" y="9" width="20" height="12"/></g><path d="M7 9v12M12 9v12M17 9v12M47 9v12M52 9v12M57 9v12" stroke="#9fc0ff" stroke-width=".6"/><rect x="22" y="14" width="20" height="2" fill="#ccc"/><rect x="25" y="8" width="14" height="14" rx="2" fill="#e8c34a" stroke="#8a6d10" stroke-width=".7"/><path d="M32 8c-6-1-8-6-6-8 3 2 8 4 6 8z" fill="#eee" stroke="#999" stroke-width=".6"/></svg>',
+ hubble:'<svg viewBox="0 0 64 30"><g fill="#2f62c8" stroke="#cfe0ff" stroke-width=".6"><rect x="20" y="1" width="24" height="7"/><rect x="20" y="22" width="24" height="7"/></g><rect x="10" y="9" width="44" height="12" rx="5" fill="#d8d8d8" stroke="#888" stroke-width=".7"/><rect x="48" y="9" width="8" height="12" rx="2" fill="#555"/><circle cx="57" cy="15" r="4" fill="#222" stroke="#999" stroke-width=".6"/></svg>',
+ plane:'<span class="em">✈️</span>',mount:'<span class="em">🏔️</span>',tower:'<span class="em">🗼</span>',city:'<span class="em">🏙️</span>',cristo:'<span class="em">⛪</span>',
+ balloon:'<span class="em">🎈</span>',space:'<span class="em">✨</span>',meteor:'<span class="em">☄️</span>',astro:'<span class="em">👨‍🚀</span>',earth:'<span class="em">🌍</span>',rock:'<span class="em">🪨</span>',walk:'<span class="em">🚶</span>',flag:'<span class="em">🚩</span>',scale:'<span class="em">⚖️</span>',rocket:'<span class="em">🚀</span>',
+ aurora:'<svg viewBox="0 0 40 28"><path d="M2 22C8 8 14 20 20 9s12 9 18-3" fill="none" stroke="#5dffb0" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M2 26C9 14 15 24 21 14s11 8 17 0" fill="none" stroke="#c56bff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/></svg>',
+ belt:'<svg viewBox="0 0 40 28"><ellipse cx="20" cy="14" rx="18" ry="10" fill="none" stroke="#ff9d5c" stroke-width="2.4" opacity=".9"/><ellipse cx="20" cy="14" rx="12" ry="6.5" fill="none" stroke="#ffd36b" stroke-width="2" opacity=".9"/><circle cx="20" cy="14" r="4" fill="#3d8bff"/></svg>',
+ earths:'<svg viewBox="0 0 24 40"><g stroke="#cfe6ff" stroke-width=".8"><circle cx="12" cy="34" r="5" fill="#2d7fe0"/><circle cx="12" cy="24" r="5" fill="#2d7fe0"/><circle cx="12" cy="14" r="5" fill="#2d7fe0"/><circle cx="12" cy="5" r="4.5" fill="#2d7fe0"/></g><g fill="#4bbf6a"><circle cx="10" cy="33" r="2"/><circle cx="14" cy="23" r="2"/><circle cx="10" cy="13" r="2"/></g></svg>'};
+const LANDMARKS=[
+ {m:38,n:'Cristo Redentor',d:'38 m',i:'cristo'},
+ {m:330,n:'Torre Eiffel',d:'330 m',i:'tower'},
+ {m:828,n:'Burj Khalifa',d:'828 m',i:'city'},
+ {m:8849,n:'Everest',d:'8.849 m',i:'mount'},
+ {m:11000,n:'Avião',d:'cerca de 11 km',i:'plane'},
+ {m:35000,n:'Balão meteorológico',d:'cerca de 35 km',i:'balloon'},
+ {m:100000,n:'Começa o espaço',d:'100 km',i:'space'},
+ {m:200000,n:'Aurora boreal',d:'cerca de 100 a 300 km',i:'aurora'},
+ {m:408000,n:'Estação Espacial',d:'cerca de 408 km',i:'iss'},
+ {m:540000,n:'Telescópio Hubble',d:'cerca de 540 km',i:'hubble'},
+ {m:1400000,n:'Recorde de astronautas em órbita',d:'cerca de 1.400 km',i:'astro'},
+ {m:3000000,n:'Cinturão de Van Allen',d:'cerca de 3.000 km',i:'belt'},
+ {m:12742000,n:'Uma Terra de altura',d:'12.742 km',i:'earth'},
+ {m:32000000,n:'Asteroide Apophis passa aqui em 2029',d:'cerca de 32.000 km',i:'rock'},
+ {m:35786000,n:'Satélites de TV',d:'35.786 km',i:'sat'},
+ {m:40075000,n:'Uma volta ao mundo em pé',d:'40.075 km',i:'walk'},
+ {m:127000000,n:'10 Terras empilhadas',d:'cerca de 127.000 km',i:'earths'},
+ {m:192000000,n:'Meio do caminho',d:'cerca de 192.000 km',i:'flag'},
+ {m:326000000,n:'Ponto de equilíbrio entre Terra e Lua',d:'cerca de 326.000 km',i:'scale'},
+ {m:406771000,n:'Acima da Lua: recorde humano, Artemis II (2026)',d:'406.771 km',i:'rocket',above:true}];
+const PAL={E0131C:[224,19,28],'2b2b2b':[43,43,43],ffffff:[255,255,255],'0A8F3C':[10,143,60],'35a7e8':[53,167,232],'1f4fd8':[31,79,216]};
+const SHIRT={flamengo:'E0131C',corinthians:'2b2b2b',palmeiras:'0A8F3C','sao-paulo':'ffffff',santos:'ffffff',vasco:'2b2b2b',botafogo:'2b2b2b',gremio:'35a7e8',cruzeiro:'1f4fd8',bahia:'1f4fd8',internacional:'E0131C','atletico-mg':'2b2b2b',fluminense:'0A8F3C',sport:'E0131C',fortaleza:'1f4fd8',ceara:'2b2b2b',vitoria:'E0131C','santa-cruz':'2b2b2b',coritiba:'0A8F3C',goias:'0A8F3C',nautico:'E0131C','athletico-pr':'E0131C',paysandu:'35a7e8',remo:'1f4fd8',juventude:'0A8F3C',chapecoense:'0A8F3C',avai:'1f4fd8',criciuma:'ffffff'};
+const fmtInt=n=>Number(n||0).toLocaleString('pt-BR');
+const fmtM=m=>m>=1000?(m/1000).toLocaleString('pt-BR',{maximumFractionDigits:m>=100000?0:1})+' km':fmtInt(m)+' m';
+function shirt(t){if(SHIRT[t.id])return SHIRT[t.id];const h=String(t.color1||'#E0131C').replace('#','');const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)||0);let best='E0131C',bd=1e9;for(const[k,v] of Object.entries(PAL)){const d=(v[0]-c[0])**2+(v[1]-c[1])**2+(v[2]-c[2])**2;if(d<bd){bd=d;best=k}}return best}
+function crestHTML(t){const p=(window.CRESTS||{})[t.id];if(p)return `<img class="cr" src="/${p}" alt="" decoding="async">`;const c=t.color1||'#556';return `<span class="ph" style="background:${c}">${(t.short||t.name||'?').slice(0,3)}</span>`}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// tower tiles: fixed random order of the 10 models per team (same team = same order every visit)
+function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+const imgCache={},tileCache={};
+function loadImg(src){return imgCache[src]||(imgCache[src]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src}))}
+async function tileFor(t){
+ if(tileCache[t.id])return tileCache[t.id];
+ const col=shirt(t).toLowerCase(),rnd=seeded('arena:'+t.id),order=[0,1,2,3,4,5,6,7,8,9];
+ for(let i=9;i>0;i--){const j=Math.floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ const sp=await Promise.all(order.map(k=>loadImg(`torcedores/${col}_${k}.webp`)));
+ if(sp.some(x=>!x))return tileCache[t.id]=`torres/torre-${col}.webp`;
+ const H=96,step=Math.round(H*.56),n=10,W=44,S=2;
+ const cv=document.createElement('canvas');cv.width=W*S;cv.height=n*step*S;const g=cv.getContext('2d');g.scale(S,S);
+ for(let k=-2;k<=n;k++){const s=sp[((k%n)+n)%n];const w=s.width*H/s.height;g.drawImage(s,(W-w)/2,k*step,w,H)}
+ let u;try{u=cv.toDataURL('image/webp',.85)}catch{u=`torres/torre-${col}.webp`}
+ return tileCache[t.id]=u;
+}
+const BASE=46;
+let MODE='real',D,TEAMS=[],showAll=false,sel=null,SC={};
+function buildScale(){
+ if(MODE==='lua'){
+  const PX=240,TOP=420,y=m=>BASE+PX*Math.log10(Math.max(1,m));
+  SC={y,H:Math.ceil(y(D.goal_m)+TOP),moonY:y(D.goal_m),cut:null,max:D.goal_m};
+ }else{
+  const vh=(document.getElementById('scene')||{}).clientHeight||560;
+  const lead=Math.max(10,TEAMS[0]?TEAMS[0].meters:10),max=lead*1.06,TOP=300,H=Math.round(Math.max(520,vh)+TOP-40),pxm=(H-BASE-TOP)/max;
+  SC={y:m=>BASE+Math.min(m,max)*pxm,H,moonY:H-115,cut:BASE+max*pxm+14,max};
+ }
+}
+function visibleMarks(){
+ const out=[];let last=-1e9;const GAP=MODE==='lua'?50:40;
+ for(const l of LANDMARKS){
+  if(l.above){if(MODE==='lua')out.push({...l,ly:SC.moonY+300,noline:true});continue}
+  if(l.m>SC.max)continue;const y=SC.y(l.m);
+  if(MODE==='real'){if(y-last<GAP)continue;out.push({...l,ly:y});last=y;continue}
+  if(y>SC.moonY-5)continue;
+  const ly=Math.max(y,last+GAP);out.push({...l,ly});last=ly}
+ return out;
+}
+async function rpc(fn,body={}){const r=await fetch(CONFIG.SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:'Bearer '+CONFIG.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+function sceneHTML(){
+ buildScale();
+ const H=SC.H,towers=TEAMS.slice(0,16),laneW=Math.max(towers.length*60+24,200);
+ const p=m=>(100*SC.y(m)/H).toFixed(2)+'%';
+ const top=MODE==='lua'?100*SC.y(100000)/H:100*SC.cut/H;
+ const sky=MODE==='lua'
+  ?`linear-gradient(to top,#8fd3ff 0%,#5fb6f0 ${p(3000)},#2f7fd0 ${p(11000)},#173f8a ${p(30000)},#0b1a40 ${p(100000)},#050914 ${p(1e6)},#02040a 100%)`
+  :`linear-gradient(to top,#8fd3ff 0%,#5fb6f0 ${p(Math.min(SC.max*.2,3000))},#2f7fd0 ${p(Math.min(SC.max*.5,11000))},#173f8a ${p(Math.min(SC.max*.9,30000))},#0b1a40 ${top.toFixed(1)}%,#02040a 100%)`;
+ const marks=visibleMarks(),lead=TEAMS[0];
+ return `
+ <div class="canvas" style="height:${H}px;width:${laneW+92}px;background:${sky}">
+  <div class="stars" style="height:${(100-top).toFixed(1)}%"></div>
+  <div class="gutter" style="height:${H}px">${marks.map(l=>`<div class="mlab" style="bottom:${l.ly}px"><span class="ic">${SVG[l.i]||''}</span><span class="tx"><b>${l.n}</b>${l.d}</span></div>`).join('')}</div>
+  <div class="lane-in" style="width:${laneW}px;height:${H}px">
+   ${marks.filter(l=>!l.noline).map(l=>`<div class="mark" style="bottom:${SC.y(l.m)}px"></div>`).join('')}
+   ${SC.cut?`<div class="cut" style="bottom:${SC.cut}px">✂ daqui até a Lua ainda faltam ${lead?fmtM(D.goal_m-lead.meters):''}</div>`:''}
+   <div class="moonbox" style="bottom:${MODE==='lua'?SC.moonY+8:SC.moonY-85}px;left:-92px;right:auto;z-index:5;width:${Math.max(240,((document.getElementById('scene')||{}).clientWidth||300))}px"><div class="moon"></div><div class="moonlab">🌕 A LUA<small>objetivo final · 384.400 km</small></div></div>
+   <div class="ground"></div>
+   ${towers.map((t,i)=>{const h=Math.max(10,SC.y(t.meters)-BASE+12);const x=10+i*60;return `
+    <div class="tower" id="tw-${esc(t.id)}" data-id="${esc(t.id)}" style="left:${x}px;height:${H}px">
+     <div class="stack" data-team="${esc(t.id)}" style="bottom:${BASE-12}px;height:${h}px;background-image:url(torres/torre-${shirt(t).toLowerCase()}.webp)"></div>
+     <div class="ttop" style="bottom:${BASE-12+h}px">${crestHTML(t)}${fmtM(t.meters)}</div>
+    </div>
+    <div class="base" style="left:${x}px">${i+1}º ${esc(t.short||t.name)}</div>`}).join('')}
+  </div></div>`;
+}
+function placeScene(){
+ const sc=document.getElementById('scene');sc.innerHTML=sceneHTML();
+ sc.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('click',()=>focusTeam(el.dataset.id)));
+ sc.querySelectorAll('.stack').forEach(async el=>{const t=TEAMS.find(x=>x.id===el.dataset.team);if(t){const u=await tileFor(t);el.style.backgroundImage=`url("${u}")`}});
+ sc.scrollTop=MODE==='real'?sc.scrollHeight:(TEAMS[0]?Math.max(0,sc.scrollHeight-(SC.y(TEAMS[0].meters)+BASE)-sc.clientHeight*.30):0);
+ if(sel)highlight(sel);
+}
+function setHint(){document.getElementById('hint').innerHTML=MODE==='real'
+ ?'📏 <b>Tamanho real:</b> as torres estão na proporção verdadeira entre elas. A Lua fica lá no alto, fora de escala. Pra descer a página, arrasta pela faixa da direita ▲▼.'
+ :'🌕 <b>Até a Lua:</b> escala comprimida, pra caber da grama até a Lua com os marcos do caminho. Pra descer a página, arrasta pela faixa da direita ▲▼.'}
+function render(){
+ const app=document.getElementById('app');
+ const ended=D.status==='ended';
+ const champ=ended&&D.champion_team_id?TEAMS.find(t=>t.id===D.champion_team_id):null;
+ const upd=new Date(D.updated_at).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+ const counted=TEAMS.reduce((s,t)=>s+t.torcedores,0),tot=D.totals||{};
+ const reel=D.latest_reel||'https://www.instagram.com/'+(CONFIG.INSTAGRAM||'');
+ app.innerHTML=`
+ <section>
+  <span class="live ${ended?'ended':''}"><i></i>${ended?'Encerrada':'Ao vivo'}</span>
+  <div class="kicker">Competição da vez</div>
+  <h1>${esc(D.name).replace('Lua','<em>Lua</em>')} 🚀</h1>
+  <p class="rule">${esc(D.rule)}</p>
+  <div class="upd">Atualizado em ${upd}</div>
+  <div class="champ" style="${champ?'display:block':''}">🏆 Encerrada – campeão: ${champ?esc(champ.name):''}</div>
+  <div class="stats">
+   <div class="stat"><b>${TEAMS[0]?fmtM(TEAMS[0].meters):'–'}</b><span>torre mais alta${TEAMS[0]?' · '+esc(TEAMS[0].name):''}</span></div>
+   <div class="stat"><b>${fmtInt(counted)}</b><span>torcedores nas torres</span></div>
+   <div class="stat"><b>${fmtInt(TEAMS.length)}</b><span>torcidas na corrida</span></div>
+  </div>
+  ${ended?'':`<a class="btn" href="${esc(reel)}" target="_blank" rel="noopener">💬 Comentar no Reels</a>`}
+ </section>
+ <h2>Ache teu time</h2>
+ <div class="find">${TEAMS.slice(0,30).map(t=>`<button class="chip" data-id="${esc(t.id)}">${crestHTML(t)}<small>${esc(t.short||t.name)}</small></button>`).join('')}</div>
+ <div class="modes" id="modes"><button data-m="real" class="${MODE==='real'?'on':''}">📏 Tamanho real</button><button data-m="lua" class="${MODE==='lua'?'on':''}">🌕 Até a Lua</button></div>
+ <div class="scene-row" id="scenewrap"><div class="scene" id="scene"></div><div class="free" aria-hidden="true">▲ ▼</div></div>
+ <p class="hint" id="hint"></p>
+ ${ended?'':`<a class="btn" href="${esc(reel)}" target="_blank" rel="noopener">💬 Comentar e subir a torre do teu time</a>`}
+ <h2>Ranking</h2>
+ <ol class="rank">${(showAll?TEAMS:TEAMS.slice(0,20)).map((t,i)=>`
+  <li data-id="${esc(t.id)}"><span class="pos">${i+1}</span>${crestHTML(t)}<span class="nm">${esc(t.name)}<small>${fmtInt(t.torcedores)} comentários na torre · ${fmtInt(t.pessoas)} torcedores</small></span><span class="mt">${fmtM(t.meters)}<small>${t.meters>=1000?fmtInt(t.meters)+' m':''}</small></span></li>`).join('')}</ol>
+ ${TEAMS.length>20&&!showAll?`<button class="more" id="more">Ver todas as ${TEAMS.length} torcidas</button>`:''}
+ <h2>Como funciona</h2>
+ <div class="info">
+  • Comenta o nome do teu time no Reels da corrida. Cada comentário vira um torcedor de <b>2 metros</b> na torre do time que tu escreveu.<br>
+  • Vale até <b>${D.per_person_limit} comentários por pessoa</b>, somando todos os episódios da corrida.<br>
+  • Comentário sem time, com dois times ou com nome duvidoso fica de fora.<br>
+  • Vence a primeira torcida que chegar na Lua (384.400 km).<br>
+  <span style="opacity:.8">Já lemos ${fmtInt(tot.total)} comentários nos episódios da corrida.</span>
+ </div>
+ <section class="past" id="past"><h2>Competições passadas</h2><div class="info" id="pastlist"></div></section>
+ <div class="spacer"></div>`;
+ const fab=document.getElementById('fab');fab.href=reel;if(ended)fab.style.display='none';
+ setHint();placeScene();
+ app.querySelectorAll('.find [data-id],.rank [data-id]').forEach(el=>el.addEventListener('click',()=>focusTeam(el.dataset.id)));
+ app.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;app.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x===b));setHint();placeScene();if(sel)focusTeam(sel,true)});
+ const more=document.getElementById('more');if(more)more.onclick=()=>{showAll=true;render()};
+ let sceneVisible=false;
+ const upd2=()=>fab.classList.toggle('hide',sceneVisible||window.scrollY<250);
+ new IntersectionObserver(es=>{for(const e of es)sceneVisible=e.isIntersecting;upd2()},{threshold:.05}).observe(document.getElementById('scenewrap'));
+ addEventListener('scroll',upd2,{passive:true});
+}
+function highlight(id){document.querySelectorAll('.tower,.rank li').forEach(e=>e.classList.toggle('hl',e.dataset.id===id));document.querySelectorAll('.chip').forEach(e=>e.classList.toggle('on',e.dataset.id===id))}
+function focusTeam(id,quiet){
+ sel=id;highlight(id);
+ const i=TEAMS.findIndex(t=>t.id===id),t=TEAMS[i];if(!t)return;
+ const tw=document.getElementById('tw-'+id),sc=document.getElementById('scene');
+ if(tw&&sc){const topY=sc.scrollHeight-(SC.y(t.meters)+BASE);
+  sc.scrollTo({left:Math.max(0,92+tw.offsetLeft-sc.clientWidth/2+28),top:Math.max(0,topY-sc.clientHeight*.4),behavior:'smooth'});
+  const r=sc.getBoundingClientRect();if(!quiet&&(r.top<0||r.bottom>innerHeight))window.scrollTo({top:r.top+scrollY-90,behavior:'smooth'});}
+ if(quiet)return;
+ let msg;
+ if(i===0){msg=`Na liderança! 🚀 Faltam ${fmtM(Math.max(0,D.goal_m-t.meters))} pra chegar na Lua.`+(TEAMS[1]?` Vantagem de ${fmtM(t.meters-TEAMS[1].meters)} sobre o ${esc(TEAMS[1].name)}.`:'');}
+ else{const f=TEAMS[i-1];const gap=f.meters-t.meters;const need=Math.floor(gap/D.meters_per_comment)+1;msg=`Faltam <b>${fmtM(gap+D.meters_per_comment)}</b> pra passar o ${esc(f.name)} — são <b>${fmtInt(need)} comentários</b>.`;}
+ if(!tw)msg+=' (Essa torre fica fora do desenho; aparece no ranking.)';
+ const sh=document.getElementById('sheet');
+ sh.innerHTML=`${crestHTML(t)}<div><b>${i+1}º ${esc(t.name)} · ${fmtM(t.meters)}</b><p>${msg}</p></div><button class="x" aria-label="Fechar">×</button>`;
+ sh.classList.add('on');sh.querySelector('.x').onclick=()=>sh.classList.remove('on');
+}
+async function load(){
+ try{
+  D=await rpc('public_competition',{});
+  if(!D){document.getElementById('app').innerHTML='<div class="load">Nenhuma competição no ar agora.</div>';return}
+  TEAMS=(D.teams||[]).filter(t=>t.torcedores>0);
+  render();
+  const id=new URLSearchParams(location.search).get('time');if(id&&TEAMS.some(t=>t.id===id))setTimeout(()=>focusTeam(id),400);
+  rpc('public_competitions_past').then(p=>{if(Array.isArray(p)&&p.length){document.getElementById('past').style.display='block';document.getElementById('pastlist').innerHTML=p.map(c=>`🏆 <b>${esc(c.name)}</b> — campeão: ${esc((TEAMS.find(t=>t.id===c.champion_team_id)||{}).name||c.champion_team_id||'?')}`).join('<br>')}}).catch(()=>{});
+ }catch(e){document.getElementById('app').innerHTML='<div class="load">Não deu pra carregar agora. Tenta de novo em instantes.</div>'}
+}
+load();
+})();
+</script>
+</body>
+</html>

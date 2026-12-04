@@ -49,14 +49,14 @@ h2{font-family:var(--display);font-weight:800;font-size:26px;margin:22px 0 8px}
 .scene{position:relative;flex:1;min-width:0;height:min(70vh,600px);overflow:auto;border-radius:16px;border:1px solid var(--faint);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .free{flex:0 0 42px;display:flex;align-items:center;justify-content:center;color:#3c5068;font-size:13px;writing-mode:vertical-rl;letter-spacing:.35em;user-select:none}
 .canvas{position:relative;display:flex}
-.gutter{position:sticky;left:0;flex:0 0 132px;z-index:4;background:linear-gradient(90deg,rgba(4,8,18,.6),rgba(4,8,18,.25))}
+.gutter{position:sticky;left:0;flex:0 0 92px;z-index:4;background:linear-gradient(90deg,rgba(4,8,18,.6),rgba(4,8,18,.25))}
 .lane-in{position:relative;flex:0 0 auto}
 .mark{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.32);pointer-events:none}
-.mlab{position:absolute;left:4px;right:3px;transform:translateY(50%);display:flex;align-items:center;gap:5px;font-size:10px;line-height:1.15;color:#fff;text-shadow:0 1px 2px #000}
-.mlab b{display:block;font-size:11px}
-.mlab .ic{flex:0 0 28px;height:28px;display:flex;align-items:center;justify-content:center}
-.mlab .ic svg{width:28px;height:auto;display:block}
-.mlab .em{font-size:20px;line-height:1}
+.mlab{position:absolute;left:3px;right:2px;transform:translateY(50%);display:flex;align-items:center;gap:3px;font-size:9px;line-height:1.12;color:#fff;text-shadow:0 1px 2px #000}
+.mlab b{display:block;font-size:9.5px}
+.mlab .ic{flex:0 0 20px;height:22px;display:flex;align-items:center;justify-content:center}
+.mlab .ic svg{width:20px;height:auto;display:block}
+.mlab .em{font-size:15px;line-height:1}
 .mlab .tx{min-width:0}
 .tower{position:absolute;bottom:0;width:56px}
 .stack{position:absolute;left:6px;width:44px;background-repeat:repeat-y;background-position:center bottom;background-size:44px auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
@@ -121,7 +121,7 @@ const SVG={
  sat:'<svg viewBox="0 0 64 30"><g fill="#2f62c8" stroke="#cfe0ff" stroke-width=".6"><rect x="2" y="9" width="20" height="12"/><rect x="42" y="9" width="20" height="12"/></g><path d="M7 9v12M12 9v12M17 9v12M47 9v12M52 9v12M57 9v12" stroke="#9fc0ff" stroke-width=".6"/><rect x="22" y="14" width="20" height="2" fill="#ccc"/><rect x="25" y="8" width="14" height="14" rx="2" fill="#e8c34a" stroke="#8a6d10" stroke-width=".7"/><path d="M32 8c-6-1-8-6-6-8 3 2 8 4 6 8z" fill="#eee" stroke="#999" stroke-width=".6"/></svg>',
  hubble:'<svg viewBox="0 0 64 30"><g fill="#2f62c8" stroke="#cfe0ff" stroke-width=".6"><rect x="20" y="1" width="24" height="7"/><rect x="20" y="22" width="24" height="7"/></g><rect x="10" y="9" width="44" height="12" rx="5" fill="#d8d8d8" stroke="#888" stroke-width=".7"/><rect x="48" y="9" width="8" height="12" rx="2" fill="#555"/><circle cx="57" cy="15" r="4" fill="#222" stroke="#999" stroke-width=".6"/></svg>',
  plane:'<span class="em">✈️</span>',mount:'<span class="em">🏔️</span>',tower:'<span class="em">🗼</span>',city:'<span class="em">🏙️</span>',cristo:'<span class="em">⛪</span>',
- balloon:'<span class="em">🎈</span>',meteor:'<span class="em">☄️</span>',astro:'<span class="em">👨‍🚀</span>',earth:'<span class="em">🌍</span>',rock:'<span class="em">🪨</span>',walk:'<span class="em">🚶</span>',flag:'<span class="em">🚩</span>',scale:'<span class="em">⚖️</span>',rocket:'<span class="em">🚀</span>',
+ balloon:'<span class="em">🎈</span>',space:'<span class="em">✨</span>',meteor:'<span class="em">☄️</span>',astro:'<span class="em">👨‍🚀</span>',earth:'<span class="em">🌍</span>',rock:'<span class="em">🪨</span>',walk:'<span class="em">🚶</span>',flag:'<span class="em">🚩</span>',scale:'<span class="em">⚖️</span>',rocket:'<span class="em">🚀</span>',
  aurora:'<svg viewBox="0 0 40 28"><path d="M2 22C8 8 14 20 20 9s12 9 18-3" fill="none" stroke="#5dffb0" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M2 26C9 14 15 24 21 14s11 8 17 0" fill="none" stroke="#c56bff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/></svg>',
  belt:'<svg viewBox="0 0 40 28"><ellipse cx="20" cy="14" rx="18" ry="10" fill="none" stroke="#ff9d5c" stroke-width="2.4" opacity=".9"/><ellipse cx="20" cy="14" rx="12" ry="6.5" fill="none" stroke="#ffd36b" stroke-width="2" opacity=".9"/><circle cx="20" cy="14" r="4" fill="#3d8bff"/></svg>',
  earths:'<svg viewBox="0 0 24 40"><g stroke="#cfe6ff" stroke-width=".8"><circle cx="12" cy="34" r="5" fill="#2d7fe0"/><circle cx="12" cy="24" r="5" fill="#2d7fe0"/><circle cx="12" cy="14" r="5" fill="#2d7fe0"/><circle cx="12" cy="5" r="4.5" fill="#2d7fe0"/></g><g fill="#4bbf6a"><circle cx="10" cy="33" r="2"/><circle cx="14" cy="23" r="2"/><circle cx="10" cy="13" r="2"/></g></svg>'};
@@ -132,7 +132,7 @@ const LANDMARKS=[
  {m:8849,n:'Everest',d:'8.849 m',i:'mount'},
  {m:11000,n:'Avião',d:'cerca de 11 km',i:'plane'},
  {m:35000,n:'Balão meteorológico',d:'cerca de 35 km',i:'balloon'},
- {m:90000,n:'Estrelas cadentes',d:'cerca de 80 a 100 km',i:'meteor'},
+ {m:100000,n:'Começa o espaço',d:'100 km',i:'space'},
  {m:200000,n:'Aurora boreal',d:'cerca de 100 a 300 km',i:'aurora'},
  {m:408000,n:'Estação Espacial',d:'cerca de 408 km',i:'iss'},
  {m:540000,n:'Telescópio Hubble',d:'cerca de 540 km',i:'hubble'},
@@ -182,7 +182,7 @@ function buildScale(){
  }
 }
 function visibleMarks(){
- const out=[];let last=-1e9;const GAP=MODE==='lua'?44:40;
+ const out=[];let last=-1e9;const GAP=MODE==='lua'?50:40;
  for(const l of LANDMARKS){
   if(l.above){if(MODE==='lua')out.push({...l,ly:SC.moonY+300,noline:true});continue}
   if(l.m>SC.max)continue;const y=SC.y(l.m);
@@ -194,7 +194,7 @@ function visibleMarks(){
 async function rpc(fn,body={}){const r=await fetch(CONFIG.SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:'Bearer '+CONFIG.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 function sceneHTML(){
  buildScale();
- const H=SC.H,towers=TEAMS.slice(0,16),laneW=Math.max(towers.length*64+40,280);
+ const H=SC.H,towers=TEAMS.slice(0,16),laneW=Math.max(towers.length*60+24,200);
  const p=m=>(100*SC.y(m)/H).toFixed(2)+'%';
  const top=MODE==='lua'?100*SC.y(100000)/H:100*SC.cut/H;
  const sky=MODE==='lua'
@@ -202,15 +202,15 @@ function sceneHTML(){
   :`linear-gradient(to top,#8fd3ff 0%,#5fb6f0 ${p(Math.min(SC.max*.2,3000))},#2f7fd0 ${p(Math.min(SC.max*.5,11000))},#173f8a ${p(Math.min(SC.max*.9,30000))},#0b1a40 ${top.toFixed(1)}%,#02040a 100%)`;
  const marks=visibleMarks(),lead=TEAMS[0];
  return `
- <div class="canvas" style="height:${H}px;width:${laneW+132}px;background:${sky}">
+ <div class="canvas" style="height:${H}px;width:${laneW+92}px;background:${sky}">
   <div class="stars" style="height:${(100-top).toFixed(1)}%"></div>
   <div class="gutter" style="height:${H}px">${marks.map(l=>`<div class="mlab" style="bottom:${l.ly}px"><span class="ic">${SVG[l.i]||''}</span><span class="tx"><b>${l.n}</b>${l.d}</span></div>`).join('')}</div>
   <div class="lane-in" style="width:${laneW}px;height:${H}px">
    ${marks.filter(l=>!l.noline).map(l=>`<div class="mark" style="bottom:${SC.y(l.m)}px"></div>`).join('')}
    ${SC.cut?`<div class="cut" style="bottom:${SC.cut}px">✂ daqui até a Lua ainda faltam ${lead?fmtM(D.goal_m-lead.meters):''}</div>`:''}
-   <div class="moonbox" style="bottom:${MODE==='lua'?SC.moonY+8:SC.moonY-85}px;left:-132px;right:auto;z-index:5;width:${Math.max(240,((document.getElementById('scene')||{}).clientWidth||300))}px"><div class="moon"></div><div class="moonlab">🌕 A LUA<small>objetivo final · 384.400 km</small></div></div>
+   <div class="moonbox" style="bottom:${MODE==='lua'?SC.moonY+8:SC.moonY-85}px;left:-92px;right:auto;z-index:5;width:${Math.max(240,((document.getElementById('scene')||{}).clientWidth||300))}px"><div class="moon"></div><div class="moonlab">🌕 A LUA<small>objetivo final · 384.400 km</small></div></div>
    <div class="ground"></div>
-   ${towers.map((t,i)=>{const h=Math.max(10,SC.y(t.meters)-BASE+12);const x=20+i*64;return `
+   ${towers.map((t,i)=>{const h=Math.max(10,SC.y(t.meters)-BASE+12);const x=10+i*60;return `
     <div class="tower" id="tw-${esc(t.id)}" data-id="${esc(t.id)}" style="left:${x}px;height:${H}px">
      <div class="stack" data-team="${esc(t.id)}" style="bottom:${BASE-12}px;height:${h}px;background-image:url(torres/torre-${shirt(t).toLowerCase()}.webp)"></div>
      <div class="ttop" style="bottom:${BASE-12+h}px">${crestHTML(t)}${fmtM(t.meters)}</div>
@@ -286,7 +286,7 @@ function focusTeam(id,quiet){
  const i=TEAMS.findIndex(t=>t.id===id),t=TEAMS[i];if(!t)return;
  const tw=document.getElementById('tw-'+id),sc=document.getElementById('scene');
  if(tw&&sc){const topY=sc.scrollHeight-(SC.y(t.meters)+BASE);
-  sc.scrollTo({left:Math.max(0,132+tw.offsetLeft-sc.clientWidth/2+28),top:Math.max(0,topY-sc.clientHeight*.4),behavior:'smooth'});
+  sc.scrollTo({left:Math.max(0,92+tw.offsetLeft-sc.clientWidth/2+28),top:Math.max(0,topY-sc.clientHeight*.4),behavior:'smooth'});
   const r=sc.getBoundingClientRect();if(!quiet&&(r.top<0||r.bottom>innerHeight))window.scrollTo({top:r.top+scrollY-90,behavior:'smooth'});}
  if(quiet)return;
  let msg;
