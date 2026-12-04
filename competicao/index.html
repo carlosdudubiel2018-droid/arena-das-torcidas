@@ -329,5 +329,6 @@ async function load(){
 load();
 })();
 </script>
+<script>/* contador de visitas: só números por dia, nada pessoal */(function(page){try{var q=new URLSearchParams(location.search),o=(q.get('origem')||'').toLowerCase(),src;if(o==='bio'||o==='dm'||o==='site')src=o;else if(q.get('u'))src='dm';else if(/instagram\.com/i.test(document.referrer))src='bio';else src='direto';var day=new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'}),k='arena_v_'+page+'_'+day,isNew=true;try{isNew=!localStorage.getItem(k);localStorage.setItem(k,'1');}catch(e){}fetch('https://sbkurnxgrkuabhrghrjt.supabase.co/rest/v1/rpc/track_visit',{method:'POST',keepalive:true,headers:{apikey:'sb_publishable_46XjHkoZstFyVp2ZaBxUNA_MhZQvxdP',Authorization:'Bearer sb_publishable_46XjHkoZstFyVp2ZaBxUNA_MhZQvxdP','Content-Type':'application/json'},body:JSON.stringify({p_page:page,p_source:src,p_new:isNew})}).catch(function(){});if(o){q.delete('origem');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch(e){}})('competicao');</script>
 </body>
 </html>
