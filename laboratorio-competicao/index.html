@@ -41,10 +41,11 @@ h2{font-family:var(--display);font-weight:800;font-size:26px;margin:22px 0 8px;l
 .chip.on{border-color:var(--flood);box-shadow:0 0 0 2px var(--flood) inset}
 .ph{display:grid;place-items:center;border-radius:50%;font-size:11px;font-weight:800;color:#fff}
 /* scene */
-.scene{position:relative;display:flex;border-radius:16px;overflow:hidden;border:1px solid var(--faint);margin:6px 0}
-.gutter{position:relative;flex:0 0 78px;z-index:3;background:rgba(5,10,20,.35);backdrop-filter:blur(2px)}
-.lane{position:relative;flex:1;overflow-x:auto;overflow-y:hidden;scroll-behavior:smooth}
-.lane-in{position:relative;height:100%}
+.scene{position:relative;height:min(72vh,620px);overflow:auto;border-radius:16px;border:1px solid var(--faint);margin:6px 0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.canvas{position:relative;display:flex}
+.gutter{position:sticky;left:0;flex:0 0 78px;z-index:3;background:rgba(5,10,20,.45)}
+.lane-in{position:relative;flex:0 0 auto}
+.hint{font-size:11px;color:var(--muted);margin:4px 0 0}
 .mark{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.35);pointer-events:none}
 .mlab{position:absolute;left:6px;right:4px;transform:translateY(-50%);font-size:10px;line-height:1.15;color:#fff;text-shadow:0 1px 2px #000}
 .mlab b{display:block;font-size:11px}
@@ -76,8 +77,8 @@ h2{font-family:var(--display);font-weight:800;font-size:26px;margin:22px 0 8px;l
 .info{font-size:13px;color:var(--muted);line-height:1.5;background:var(--panel);border:1px solid var(--faint);border-radius:14px;padding:12px 14px}
 .past{display:none}
 /* sheet + cta */
-.sheet{position:fixed;left:50%;transform:translate(-50%,140%);bottom:78px;width:min(92vw,520px);background:#fffef9;color:#1b2430;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .3s;z-index:20;display:flex;gap:12px;align-items:center}
-.sheet.on{transform:translate(-50%,0)}
+.sheet{position:fixed;left:50%;transform:translate(-50%,140%);visibility:hidden;bottom:78px;width:min(92vw,520px);background:#fffef9;color:#1b2430;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .3s;z-index:20;display:flex;gap:12px;align-items:center}
+.sheet.on{transform:translate(-50%,0);visibility:visible}
 .sheet img,.sheet .ph{width:40px;height:40px;object-fit:contain;flex:0 0 auto}
 .sheet b{font-family:var(--display);font-size:22px;line-height:1}
 .sheet p{margin:3px 0 0;font-size:14px;line-height:1.35}
@@ -119,7 +120,7 @@ const SHIRT={flamengo:'E0131C',corinthians:'2b2b2b',palmeiras:'0A8F3C','sao-paul
 const fmtInt=n=>Number(n||0).toLocaleString('pt-BR');
 const fmtM=m=>m>=1000?(m/1000).toLocaleString('pt-BR',{maximumFractionDigits:m>=100000?0:1})+' km':fmtInt(m)+' m';
 function shirt(t){if(SHIRT[t.id])return SHIRT[t.id];const h=String(t.color1||'#E0131C').replace('#','');const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)||0);let best='E0131C',bd=1e9;for(const[k,v] of Object.entries(PAL)){const d=(v[0]-c[0])**2+(v[1]-c[1])**2+(v[2]-c[2])**2;if(d<bd){bd=d;best=k}}return best}
-function crestHTML(t,cls=''){const p=(window.CRESTS||{})[t.id];if(p)return `<img class="${cls}" src="/${p}" alt="" loading="lazy">`;const c=t.color1||'#556';return `<span class="ph ${cls}" style="background:${c}">${(t.short||t.name||'?').slice(0,3)}</span>`}
+function crestHTML(t,cls=''){const p=(window.CRESTS||{})[t.id];if(p)return `<img class="${cls}" src="/${p}" alt="" decoding="async">`;const c=t.color1||'#556';return `<span class="ph ${cls}" style="background:${c}">${(t.short||t.name||'?').slice(0,3)}</span>`}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // log height scale
 const PX_DECADE=210,BASE=46,TOP=150;
@@ -155,10 +156,11 @@ function render(){
  </section>
  <h2>Ache teu time</h2>
  <div class="find" id="find">${TEAMS.slice(0,30).map(t=>`<button class="chip" data-id="${esc(t.id)}">${crestHTML(t)}<small>${esc(t.short||t.name)}</small></button>`).join('')}</div>
- <div class="scene" id="scene" style="height:${H}px;background:${sky}">
+ <div class="scene" id="scene">
+  <div class="canvas" style="height:${H}px;width:${laneW+78}px;background:${sky}">
   <div class="stars" style="top:0;height:${(100-parseFloat(pct(100000)))}%"></div>
-  <div class="gutter">${LANDMARKS.map(l=>`<div class="mlab" style="bottom:${yOf(l.m)}px;transform:translateY(50%)"><b>${l.n}</b>${l.d}</div>`).join('')}</div>
-  <div class="lane" id="lane"><div class="lane-in" style="width:${laneW}px">
+  <div class="gutter" style="height:${H}px">${LANDMARKS.map(l=>`<div class="mlab" style="bottom:${yOf(l.m)}px;transform:translateY(50%)"><b>${l.n}</b>${l.d}</div>`).join('')}</div>
+  <div class="lane-in" id="lane" style="width:${laneW}px;height:${H}px">
    ${LANDMARKS.map(l=>`<div class="mark" style="bottom:${yOf(l.m)}px"></div>`).join('')}
    <div class="moon" style="bottom:${yOf(D.goal_m)-37}px"></div>
    <div class="ground"></div>
@@ -170,6 +172,7 @@ function render(){
     <div class="base" style="left:${x}px">${i+1}º ${esc(t.short||t.name)}</div>`}).join('')}
   </div></div>
  </div>
+ <p class="hint">👆 Arrasta pra cima pra ver até a Lua e pros lados pra ver todas as torres.</p>
  <p class="scale-note">A altura das torres está em escala comprimida, pra caber da grama até a Lua.</p>
  <h2>Ranking</h2>
  <ol class="rank" id="rank">${(showAll?TEAMS:TEAMS.slice(0,20)).map((t,i)=>`
@@ -189,15 +192,17 @@ function render(){
  if(ended)document.getElementById('cta').innerHTML='🏆 Ver o Reels da final';
  app.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('click',()=>focusTeam(el.dataset.id)));
  const more=document.getElementById('more');if(more)more.onclick=()=>{showAll=true;render()};
+ const sc=document.getElementById('scene');if(sc&&TEAMS[0]){const H2=sc.scrollHeight;sc.scrollTop=Math.max(0,H2-(yOf(TEAMS[0].meters)+BASE)-sc.clientHeight*0.35);}
  if(sel)highlight(sel);
 }
 function highlight(id){document.querySelectorAll('.tower,.rank li,.chip').forEach(e=>e.classList.toggle(e.classList.contains('chip')?'on':'hl',e.dataset.id===id))}
 function focusTeam(id){
  sel=id;highlight(id);
  const i=TEAMS.findIndex(t=>t.id===id),t=TEAMS[i];if(!t)return;
- const tw=document.getElementById('tw-'+id),lane=document.getElementById('lane');
- if(tw&&lane){lane.scrollLeft=Math.max(0,tw.offsetLeft-lane.clientWidth/2+28);
-  const top=tw.querySelector('.ttop').getBoundingClientRect().top+window.scrollY-140;window.scrollTo({top:Math.max(0,top),behavior:'smooth'});}
+ const tw=document.getElementById('tw-'+id),sc=document.getElementById('scene');
+ if(tw&&sc){const topY=sc.scrollHeight-(yOf(t.meters)+BASE);
+  sc.scrollTo({left:Math.max(0,78+tw.offsetLeft-sc.clientWidth/2+28),top:Math.max(0,topY-sc.clientHeight*0.4),behavior:'smooth'});
+  const r=sc.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)window.scrollTo({top:sc.offsetTop-90,behavior:'smooth'});}
  let msg;
  if(i===0){const left=Math.max(0,D.goal_m-t.meters);msg=`Na liderança! 🚀 Faltam ${fmtM(left)} pra chegar na Lua.`+(TEAMS[1]?` Vantagem de ${fmtM(t.meters-TEAMS[1].meters)} sobre o ${esc(TEAMS[1].name)}.`:'');}
  else{const f=TEAMS[i-1];const gap=f.meters-t.meters;const need=Math.floor(gap/D.meters_per_comment)+1;msg=`Faltam <b>${fmtM(gap+D.meters_per_comment)}</b> pra passar o ${esc(f.name)} — são <b>${fmtInt(need)} comentários</b>.`;}
