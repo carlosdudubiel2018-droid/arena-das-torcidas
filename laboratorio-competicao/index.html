@@ -67,7 +67,7 @@ h2{font-family:var(--display);font-weight:800;font-size:26px;margin:22px 0 8px}
 .ground{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(#3aa356,#23743a);z-index:1}
 .base{position:absolute;bottom:3px;width:56px;text-align:center;font-size:10px;font-weight:700;color:#fff;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .moonbox{position:absolute;left:0;right:0;z-index:2;display:flex;flex-direction:column;align-items:center;pointer-events:none}
-.moon{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 34% 32%,#fffdf0,#efe7c9 45%,#cbbf98 75%,#a99d77);box-shadow:0 0 50px 14px rgba(255,246,200,.45),0 0 120px 40px rgba(255,246,200,.18);position:relative}
+.moon{width:160px;height:160px;border-radius:50%;background:radial-gradient(circle at 34% 32%,#fffdf0,#efe7c9 45%,#cbbf98 75%,#a99d77);box-shadow:0 0 50px 14px rgba(255,246,200,.45),0 0 120px 40px rgba(255,246,200,.18);position:relative}
 .moon:before,.moon:after{content:"";position:absolute;border-radius:50%;background:rgba(150,140,110,.35)}
 .moon:before{width:34px;height:34px;left:44px;top:58px}.moon:after{width:22px;height:22px;left:104px;top:96px}
 .moonlab{margin-top:10px;text-align:center;font-family:var(--display);font-weight:800;color:#fff;text-shadow:0 2px 6px #000;font-size:24px;line-height:1}
@@ -187,7 +187,7 @@ function visibleMarks(){
   if(l.above){if(MODE==='lua')out.push({...l,ly:SC.moonY+300,noline:true});continue}
   if(l.m>SC.max)continue;const y=SC.y(l.m);
   if(MODE==='real'){if(y-last<GAP)continue;out.push({...l,ly:y});last=y;continue}
-  if(y>SC.moonY-24)continue;
+  if(y>SC.moonY-5)continue;
   const ly=Math.max(y,last+GAP);out.push({...l,ly});last=ly}
  return out;
 }
@@ -208,7 +208,7 @@ function sceneHTML(){
   <div class="lane-in" style="width:${laneW}px;height:${H}px">
    ${marks.filter(l=>!l.noline).map(l=>`<div class="mark" style="bottom:${SC.y(l.m)}px"></div>`).join('')}
    ${SC.cut?`<div class="cut" style="bottom:${SC.cut}px">✂ daqui até a Lua ainda faltam ${lead?fmtM(D.goal_m-lead.meters):''}</div>`:''}
-   <div class="moonbox" style="bottom:${MODE==='lua'?SC.moonY+8:SC.moonY-85}px;right:auto;width:${Math.max(200,((document.getElementById('scene')||{}).clientWidth||300)-84)}px"><div class="moon"></div><div class="moonlab">🌕 A LUA<small>objetivo final · 384.400 km</small></div></div>
+   <div class="moonbox" style="bottom:${MODE==='lua'?SC.moonY+8:SC.moonY-85}px;left:-132px;right:auto;z-index:5;width:${Math.max(240,((document.getElementById('scene')||{}).clientWidth||300))}px"><div class="moon"></div><div class="moonlab">🌕 A LUA<small>objetivo final · 384.400 km</small></div></div>
    <div class="ground"></div>
    ${towers.map((t,i)=>{const h=Math.max(10,SC.y(t.meters)-BASE+12);const x=20+i*64;return `
     <div class="tower" id="tw-${esc(t.id)}" data-id="${esc(t.id)}" style="left:${x}px;height:${H}px">
