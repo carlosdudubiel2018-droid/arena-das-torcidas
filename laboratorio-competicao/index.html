@@ -87,6 +87,15 @@ h2{font-family:var(--display);font-weight:800;font-size:26px;margin:22px 0 8px}
 .rank .mt{font-family:var(--display);font-weight:800;font-size:20px;text-align:right;line-height:1}
 .rank .mt small{display:block;font-family:var(--body);font-weight:400;font-size:11px;color:var(--muted)}
 .more{display:block;width:100%;margin-top:8px;background:transparent;border:1px solid var(--faint);color:var(--chalk);padding:10px;border-radius:12px;font:inherit;cursor:pointer}
+.more-arena{margin-top:22px;background:linear-gradient(160deg,#16314f,#101e30);border:1px solid #2f4a68;border-radius:16px;padding:14px}
+.more-arena h2{margin:0 0 4px}
+.more-arena p{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.4}
+.arena-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.arena-grid a{display:flex;flex-direction:column;gap:4px;background:#0c1828;border:1px solid #2f4a68;border-radius:12px;padding:12px 10px;text-decoration:none;color:var(--chalk)}
+.arena-grid a span{font-size:24px;line-height:1}
+.arena-grid a b{font-family:var(--display);font-weight:800;font-size:18px;line-height:1.05}
+.arena-grid a small{color:var(--muted);font-size:11px;line-height:1.3}
+.back{background:#16314f;color:var(--chalk);border-color:#2f4a68}
 .info{font-size:13px;color:var(--muted);line-height:1.5;background:var(--panel);border:1px solid var(--faint);border-radius:14px;padding:12px 14px}
 .past{display:none}
 .sheet{position:fixed;left:50%;transform:translate(-50%,140%);visibility:hidden;bottom:16px;width:min(92vw,520px);background:#fffef9;color:#1b2430;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .3s;z-index:20;display:flex;gap:12px;align-items:center}
@@ -107,7 +116,7 @@ h2{font-family:var(--display);font-weight:800;font-size:26px;margin:22px 0 8px}
 <div class="labtag">RASCUNHO</div>
 <header class="top">
  <a class="brand" href="/"><img src="/assets/arena-simbolo-v1.png" alt="">ARENA DAS<br>TORCIDAS</a>
- <a class="back" href="/">← Mapa da Arena</a>
+ <a class="back" id="toArena" href="/">🏟️ Ir para a Arena</a>
 </header>
 <main class="wrap" id="app"><div class="load">Carregando a corrida…</div></main>
 <div class="sheet" id="sheet"></div>
@@ -260,6 +269,16 @@ function render(){
  <ol class="rank">${(showAll?TEAMS:TEAMS.slice(0,20)).map((t,i)=>`
   <li data-id="${esc(t.id)}"><span class="pos">${i+1}</span>${crestHTML(t)}<span class="nm">${esc(t.name)}<small>${fmtInt(t.torcedores)} comentários na torre · ${fmtInt(t.pessoas)} torcedores</small></span><span class="mt">${fmtM(t.meters)}<small>${t.meters>=1000?fmtInt(t.meters)+' m':''}</small></span></li>`).join('')}</ol>
  ${TEAMS.length>20&&!showAll?`<button class="more" id="more">Ver todas as ${TEAMS.length} torcidas</button>`:''}
+ <section class="more-arena">
+  <h2>🏟️ Tem mais na Arena das Torcidas</h2>
+  <p>A corrida é só uma parte. Teu comentário também dá cadeiras pro estádio do teu time.</p>
+  <div class="arena-grid">
+   <a class="arena-link" data-hash="mapa" href="/#mapa"><span>🗺️</span><b>O estádio do meu time</b><small>Veja o mapa e as cadeiras da tua torcida</small></a>
+   <a class="arena-link" data-hash="jogar" href="/#jogar"><span>⚽</span><b>Pênaltis e falta</b><small>Jogue e ganhe cadeiras pro teu time</small></a>
+   <a href="/copa/"><span>🏆</span><b>Copa da Arena</b><small>Leve teu time ao título</small></a>
+   <a class="arena-link" data-hash="ranking" href="/#ranking"><span>📊</span><b>Ranking das cadeiras</b><small>Qual torcida faz mais barulho</small></a>
+  </div>
+ </section>
  <h2>Como funciona</h2>
  <div class="info">
   • Comenta o nome do teu time no Reels da corrida. Cada comentário vira um torcedor de <b>2 metros</b> na torre do time que tu escreveu.<br>
@@ -270,6 +289,7 @@ function render(){
  </div>
  <section class="past" id="past"><h2>Competições passadas</h2><div class="info" id="pastlist"></div></section>
  <div class="spacer"></div>`;
+ const u=new URLSearchParams(location.search).get('u');if(u&&/^[a-z0-9._]{1,30}$/i.test(u)){const q='?u='+encodeURIComponent(u.toLowerCase());app.querySelectorAll('.arena-link').forEach(a=>a.href='/'+q+'#'+a.dataset.hash);const ta=document.getElementById('toArena');if(ta)ta.href='/'+q+'#mapa';}
  const fab=document.getElementById('fab');fab.href=reel;if(ended)fab.style.display='none';
  setHint();placeScene();
  app.querySelectorAll('.find [data-id],.rank [data-id]').forEach(el=>el.addEventListener('click',()=>focusTeam(el.dataset.id)));
