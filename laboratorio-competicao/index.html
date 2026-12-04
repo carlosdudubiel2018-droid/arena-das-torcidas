@@ -77,7 +77,7 @@ h2{font-family:var(--display);font-weight:800;font-size:26px;margin:22px 0 8px;l
 .info{font-size:13px;color:var(--muted);line-height:1.5;background:var(--panel);border:1px solid var(--faint);border-radius:14px;padding:12px 14px}
 .past{display:none}
 /* sheet + cta */
-.sheet{position:fixed;left:50%;transform:translate(-50%,140%);visibility:hidden;bottom:78px;width:min(92vw,520px);background:#fffef9;color:#1b2430;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .3s;z-index:20;display:flex;gap:12px;align-items:center}
+.sheet{position:fixed;left:50%;transform:translate(-50%,140%);visibility:hidden;bottom:88px;width:min(92vw,520px);background:#fffef9;color:#1b2430;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .3s;z-index:20;display:flex;gap:12px;align-items:center}
 .sheet.on{transform:translate(-50%,0);visibility:visible}
 .sheet img,.sheet .ph{width:40px;height:40px;object-fit:contain;flex:0 0 auto}
 .sheet b{font-family:var(--display);font-size:22px;line-height:1}
@@ -159,7 +159,7 @@ function render(){
  <div class="scene" id="scene">
   <div class="canvas" style="height:${H}px;width:${laneW+78}px;background:${sky}">
   <div class="stars" style="top:0;height:${(100-parseFloat(pct(100000)))}%"></div>
-  <div class="gutter" style="height:${H}px">${LANDMARKS.map(l=>`<div class="mlab" style="bottom:${yOf(l.m)}px;transform:translateY(50%)"><b>${l.n}</b>${l.d}</div>`).join('')}</div>
+  <div class="gutter" style="height:${H}px">${(()=>{let last=-1e9;return LANDMARKS.map(l=>{let y=yOf(l.m);if(y-last<30)y=last+30;last=y;return `<div class="mlab" style="bottom:${y}px;transform:translateY(50%)"><b>${l.n}</b>${l.d}</div>`}).join('')})()}</div>
   <div class="lane-in" id="lane" style="width:${laneW}px;height:${H}px">
    ${LANDMARKS.map(l=>`<div class="mark" style="bottom:${yOf(l.m)}px"></div>`).join('')}
    <div class="moon" style="bottom:${yOf(D.goal_m)-37}px"></div>
