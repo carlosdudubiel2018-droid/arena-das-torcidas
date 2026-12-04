@@ -132,7 +132,6 @@ const LANDMARKS=[
  {m:540000,n:'Telescópio Hubble',d:'540 km',i:'hubble'},
  {m:20200000,n:'Satélites GPS',d:'20.200 km',i:'sat'},
  {m:35786000,n:'Satélites de TV',d:'35.786 km',i:'sat'},
- {m:40075000,n:'Uma volta na Terra',d:'40.075 km',i:'earth'},
  {m:96100000,n:'1/4 do caminho',d:'96.100 km',i:'rocket'},
  {m:192200000,n:'Metade do caminho',d:'192.200 km',i:'rocket'},
  {m:288300000,n:'3/4 do caminho',d:'288.300 km',i:'rocket'}];
@@ -173,7 +172,7 @@ function buildScale(){
 }
 function visibleMarks(){
  const out=[];let last=-1e9;
- for(const l of LANDMARKS){if(l.m>SC.max)continue;const y=SC.y(l.m);if(MODE==='real'&&y-last<40)continue;const ly=MODE==='real'?y:Math.max(y,last+42);out.push({...l,ly});last=ly}
+ for(const l of LANDMARKS){if(l.m>SC.max)continue;const y=SC.y(l.m);if(MODE==='real'&&y-last<40)continue;if(MODE==='lua'&&y>SC.moonY-120)continue;const ly=MODE==='real'?y:Math.max(y,last+56);out.push({...l,ly});last=ly}
  return out;
 }
 async function rpc(fn,body={}){const r=await fetch(CONFIG.SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:'Bearer '+CONFIG.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
@@ -193,7 +192,7 @@ function sceneHTML(){
   <div class="lane-in" style="width:${laneW}px;height:${H}px">
    ${marks.map(l=>`<div class="mark" style="bottom:${SC.y(l.m)}px"></div>`).join('')}
    ${SC.cut?`<div class="cut" style="bottom:${SC.cut}px">✂ daqui até a Lua ainda faltam ${lead?fmtM(D.goal_m-lead.meters):''}</div>`:''}
-   <div class="moonbox" style="bottom:${SC.moonY-85}px"><div class="moon"></div><div class="moonlab">🌕 A LUA<small>objetivo final · 384.400 km</small></div></div>
+   <div class="moonbox" style="bottom:${SC.moonY-85}px;right:auto;width:${Math.max(200,((document.getElementById('scene')||{}).clientWidth||300)-84)}px"><div class="moon"></div><div class="moonlab">🌕 A LUA<small>objetivo final · 384.400 km</small></div></div>
    <div class="ground"></div>
    ${towers.map((t,i)=>{const h=Math.max(10,SC.y(t.meters)-BASE+12);const x=20+i*64;return `
     <div class="tower" id="tw-${esc(t.id)}" data-id="${esc(t.id)}" style="left:${x}px;height:${H}px">
