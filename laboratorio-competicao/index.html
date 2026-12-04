@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Competição da vez · Arena das Torcidas</title>
+<meta name="theme-color" content="#09121f">
+<style>
+@font-face{font-family:"Saira Condensed";src:url("/assets/arte-cc0/saira-condensed-800.ttf") format("truetype");font-weight:800;font-display:swap}
+:root{--night:#09121f;--panel:#101e30;--panel2:#172a3e;--chalk:#edf2f8;--muted:#a2afbe;--faint:#2b3d51;--flood:#ffcf4a;--ink:#151a21;--live:#ff5d5d;
+--display:"Saira Condensed","Arial Narrow",Impact,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--night);color:var(--chalk);font-family:var(--body);-webkit-text-size-adjust:100%}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;max-width:760px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:.02em;line-height:.95}
+.brand img{width:34px;height:34px}
+.back{font-size:13px;color:var(--muted);text-decoration:none;border:1px solid var(--faint);padding:7px 11px;border-radius:999px}
+.hero{padding:6px 0 4px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.08em;color:#fff;background:var(--live);padding:4px 10px;border-radius:999px;text-transform:uppercase}
+.live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:p 1.2s infinite}
+.live.ended{background:#4b5b70}.live.ended i{display:none}
+@keyframes p{50%{opacity:.25}}
+.kicker{color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:12px 0 2px}
+h1{font-family:var(--display);font-weight:800;font-size:44px;line-height:.92;margin:0;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--flood)}
+.rule{color:var(--muted);font-size:15px;line-height:1.45;margin:10px 0 6px}
+.upd{font-size:12px;color:var(--muted)}
+.champ{margin-top:12px;background:linear-gradient(90deg,#ffcf4a,#ffe58f);color:var(--ink);border-radius:14px;padding:12px 14px;font-weight:800;font-family:var(--display);font-size:24px;display:none}
+.stats{display:flex;gap:8px;margin:14px 0 4px}
+.stat{flex:1;background:var(--panel);border:1px solid var(--faint);border-radius:12px;padding:9px 10px}
+.stat b{display:block;font-family:var(--display);font-size:24px;line-height:1}
+.stat span{font-size:11px;color:var(--muted)}
+h2{font-family:var(--display);font-weight:800;font-size:26px;margin:22px 0 8px;letter-spacing:.01em}
+.find{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.find::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;background:var(--panel);border:1px solid var(--faint);border-radius:12px;padding:8px 4px;cursor:pointer;color:var(--chalk);font:inherit}
+.chip img,.chip .ph{width:34px;height:34px;object-fit:contain}
+.chip small{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58px}
+.chip.on{border-color:var(--flood);box-shadow:0 0 0 2px var(--flood) inset}
+.ph{display:grid;place-items:center;border-radius:50%;font-size:11px;font-weight:800;color:#fff}
+/* scene */
+.scene{position:relative;display:flex;border-radius:16px;overflow:hidden;border:1px solid var(--faint);margin:6px 0}
+.gutter{position:relative;flex:0 0 78px;z-index:3;background:rgba(5,10,20,.35);backdrop-filter:blur(2px)}
+.lane{position:relative;flex:1;overflow-x:auto;overflow-y:hidden;scroll-behavior:smooth}
+.lane-in{position:relative;height:100%}
+.mark{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.35);pointer-events:none}
+.mlab{position:absolute;left:6px;right:4px;transform:translateY(-50%);font-size:10px;line-height:1.15;color:#fff;text-shadow:0 1px 2px #000}
+.mlab b{display:block;font-size:11px}
+.tower{position:absolute;bottom:0;width:56px;display:flex;flex-direction:column;align-items:center}
+.stack{width:44px;background-repeat:repeat-y;background-position:center bottom;background-size:44px auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.ttop{position:absolute;transform:translateY(-100%);white-space:nowrap;text-align:center;font-family:var(--display);font-weight:800;font-size:15px;color:#fff;text-shadow:0 1px 3px #000;padding-bottom:4px}
+.ttop img{width:26px;height:26px;object-fit:contain;display:block;margin:0 auto 2px}
+.ttop .ph{width:26px;height:26px;margin:0 auto 2px}
+.tower.hl .stack{filter:drop-shadow(0 0 8px #ffcf4a) drop-shadow(0 0 2px #fff)}
+.tower.hl .ttop{color:var(--flood)}
+.ground{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(#3aa356,#23743a);z-index:1}
+.base{position:absolute;bottom:3px;width:56px;text-align:center;font-size:10px;font-weight:700;color:#fff;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moon{position:absolute;right:18px;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe8,#e7dfc0 55%,#b9ae8a);box-shadow:0 0 40px rgba(255,248,210,.55);z-index:1}
+.stars{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 120px 80px,#fff,transparent),radial-gradient(1.5px 1.5px at 200px 40px,#fff,transparent),radial-gradient(1px 1px at 60px 150px,#fff,transparent),radial-gradient(1px 1px at 260px 120px,#fff,transparent);background-size:300px 200px;opacity:.8;pointer-events:none}
+.scale-note{font-size:11px;color:var(--muted);margin:2px 0 0}
+/* ranking */
+.rank{list-style:none;margin:0;padding:0;border:1px solid var(--faint);border-radius:14px;overflow:hidden}
+.rank li{display:grid;grid-template-columns:30px 34px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--faint);background:var(--panel);cursor:pointer}
+.rank li:first-child{border-top:0}
+.rank li.hl{background:#24324a}
+.rank .pos{font-family:var(--display);font-weight:800;font-size:20px;color:var(--muted);text-align:center}
+.rank li:nth-child(1) .pos{color:#ffcf4a}.rank li:nth-child(2) .pos{color:#d6dde6}.rank li:nth-child(3) .pos{color:#e0a36b}
+.rank img,.rank .ph{width:32px;height:32px;object-fit:contain}
+.rank .nm{font-weight:700;font-size:15px;line-height:1.15}
+.rank .nm small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.rank .mt{font-family:var(--display);font-weight:800;font-size:20px;text-align:right;line-height:1}
+.rank .mt small{display:block;font-family:var(--body);font-weight:400;font-size:11px;color:var(--muted)}
+.more{display:block;width:100%;margin-top:8px;background:transparent;border:1px solid var(--faint);color:var(--chalk);padding:10px;border-radius:12px;font:inherit;cursor:pointer}
+.info{font-size:13px;color:var(--muted);line-height:1.5;background:var(--panel);border:1px solid var(--faint);border-radius:14px;padding:12px 14px}
+.past{display:none}
+/* sheet + cta */
+.sheet{position:fixed;left:50%;transform:translate(-50%,140%);bottom:78px;width:min(92vw,520px);background:#fffef9;color:#1b2430;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .3s;z-index:20;display:flex;gap:12px;align-items:center}
+.sheet.on{transform:translate(-50%,0)}
+.sheet img,.sheet .ph{width:40px;height:40px;object-fit:contain;flex:0 0 auto}
+.sheet b{font-family:var(--display);font-size:22px;line-height:1}
+.sheet p{margin:3px 0 0;font-size:14px;line-height:1.35}
+.sheet .x{margin-left:auto;align-self:flex-start;background:none;border:0;font-size:20px;color:#667;cursor:pointer}
+.cta{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(9,18,31,.92) 30%);z-index:19}
+.cta a{display:flex;align-items:center;justify-content:center;gap:8px;max-width:520px;margin:0 auto;background:var(--flood);color:var(--ink);text-decoration:none;font-family:var(--display);font-weight:800;font-size:22px;padding:13px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.spacer{height:96px}
+.load{padding:60px 0;text-align:center;color:var(--muted)}
+.labtag{position:fixed;top:8px;right:8px;background:#7c3aed;color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;z-index:30;opacity:.85}
+@media (min-width:600px){h1{font-size:56px}}
+</style>
+</head>
+<body>
+<div class="labtag">RASCUNHO</div>
+<header class="top">
+ <a class="brand" href="/"><img src="/assets/arena-simbolo-v1.png" alt="">ARENA DAS<br>TORCIDAS</a>
+ <a class="back" href="/">← Mapa da Arena</a>
+</header>
+<main class="wrap" id="app"><div class="load">Carregando a corrida…</div></main>
+<div class="sheet" id="sheet"></div>
+<div class="cta"><a id="cta" href="#" target="_blank" rel="noopener">💬 Comentar no Reels</a></div>
+<script src="/config.js"></script>
+<script src="/crest-map.js"></script>
+<script>
+(()=>{
+const LANDMARKS=[
+ {m:38,n:'Cristo Redentor',d:'38 m'},
+ {m:330,n:'Torre Eiffel',d:'330 m'},
+ {m:828,n:'Burj Khalifa',d:'828 m'},
+ {m:8849,n:'Everest',d:'8.849 m'},
+ {m:11000,n:'Avião',d:'11 km'},
+ {m:25000,n:'Camada de ozônio',d:'25 km'},
+ {m:100000,n:'Começa o espaço',d:'100 km'},
+ {m:408000,n:'Estação Espacial',d:'408 km'},
+ {m:36000000,n:'Satélites de TV',d:'36 mil km'},
+ {m:384400000,n:'LUA 🌕',d:'384.400 km'}];
+const PAL={E0131C:[224,19,28],'2b2b2b':[43,43,43],ffffff:[255,255,255],'0A8F3C':[10,143,60],'35a7e8':[53,167,232],'1f4fd8':[31,79,216]};
+const SHIRT={flamengo:'E0131C',corinthians:'2b2b2b',palmeiras:'0A8F3C','sao-paulo':'ffffff',santos:'ffffff',vasco:'2b2b2b',botafogo:'2b2b2b',gremio:'35a7e8',cruzeiro:'1f4fd8',bahia:'1f4fd8',internacional:'E0131C','atletico-mg':'2b2b2b',fluminense:'0A8F3C',sport:'E0131C',fortaleza:'1f4fd8',ceara:'2b2b2b',vitoria:'E0131C','santa-cruz':'2b2b2b',coritiba:'0A8F3C',goias:'0A8F3C',nautico:'E0131C','athletico-pr':'E0131C',paysandu:'35a7e8',remo:'1f4fd8',juventude:'0A8F3C',chapecoense:'0A8F3C',avai:'1f4fd8',criciuma:'ffffff'};
+const fmtInt=n=>Number(n||0).toLocaleString('pt-BR');
+const fmtM=m=>m>=1000?(m/1000).toLocaleString('pt-BR',{maximumFractionDigits:m>=100000?0:1})+' km':fmtInt(m)+' m';
+function shirt(t){if(SHIRT[t.id])return SHIRT[t.id];const h=String(t.color1||'#E0131C').replace('#','');const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)||0);let best='E0131C',bd=1e9;for(const[k,v] of Object.entries(PAL)){const d=(v[0]-c[0])**2+(v[1]-c[1])**2+(v[2]-c[2])**2;if(d<bd){bd=d;best=k}}return best}
+function crestHTML(t,cls=''){const p=(window.CRESTS||{})[t.id];if(p)return `<img class="${cls}" src="/${p}" alt="" loading="lazy">`;const c=t.color1||'#556';return `<span class="ph ${cls}" style="background:${c}">${(t.short||t.name||'?').slice(0,3)}</span>`}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// log height scale
+const PX_DECADE=210,BASE=46,TOP=150;
+const yOf=m=>BASE+PX_DECADE*Math.log10(Math.max(1,m));
+async function rpc(fn,body={}){const r=await fetch(CONFIG.SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:'Bearer '+CONFIG.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+let D,TEAMS=[],showAll=false,sel=null;
+function render(){
+ const app=document.getElementById('app');
+ const ended=D.status==='ended';
+ const champ=ended&&D.champion_team_id?TEAMS.find(t=>t.id===D.champion_team_id):null;
+ const upd=new Date(D.updated_at).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+ const H=Math.ceil(yOf(D.goal_m)+TOP);
+ const towers=TEAMS.slice(0,16);
+ const laneW=Math.max(towers.length*64+40,300);
+ const tot=D.totals||{};
+ const counted=TEAMS.reduce((s,t)=>s+t.torcedores,0);
+ // sky gradient stops by height
+ const pct=m=>(100*yOf(m)/H).toFixed(2)+'%';
+ const sky=`linear-gradient(to top,#8fd3ff 0%,#5fb6f0 ${pct(3000)},#2f7fd0 ${pct(11000)},#173f8a ${pct(30000)},#0b1a40 ${pct(100000)},#050914 ${pct(1e6)},#02040a 100%)`;
+ app.innerHTML=`
+ <section class="hero">
+  <span class="live ${ended?'ended':''}"><i></i>${ended?'Encerrada':'Ao vivo'}</span>
+  <div class="kicker">Competição da vez</div>
+  <h1>${esc(D.name).replace('Lua','<em>Lua</em>')} 🚀</h1>
+  <p class="rule">${esc(D.rule)}</p>
+  <div class="upd">Atualizado em ${upd} · atualiza de hora em hora</div>
+  <div class="champ" style="${champ?'display:block':''}">🏆 Encerrada – campeão: ${champ?esc(champ.name):''}</div>
+  <div class="stats">
+   <div class="stat"><b>${TEAMS[0]?fmtM(TEAMS[0].meters):'–'}</b><span>torre mais alta${TEAMS[0]?' · '+esc(TEAMS[0].name):''}</span></div>
+   <div class="stat"><b>${fmtInt(counted)}</b><span>torcedores nas torres</span></div>
+   <div class="stat"><b>${fmtInt(TEAMS.length)}</b><span>torcidas na corrida</span></div>
+  </div>
+ </section>
+ <h2>Ache teu time</h2>
+ <div class="find" id="find">${TEAMS.slice(0,30).map(t=>`<button class="chip" data-id="${esc(t.id)}">${crestHTML(t)}<small>${esc(t.short||t.name)}</small></button>`).join('')}</div>
+ <div class="scene" id="scene" style="height:${H}px;background:${sky}">
+  <div class="stars" style="top:0;height:${(100-parseFloat(pct(100000)))}%"></div>
+  <div class="gutter">${LANDMARKS.map(l=>`<div class="mlab" style="bottom:${yOf(l.m)}px;transform:translateY(50%)"><b>${l.n}</b>${l.d}</div>`).join('')}</div>
+  <div class="lane" id="lane"><div class="lane-in" style="width:${laneW}px">
+   ${LANDMARKS.map(l=>`<div class="mark" style="bottom:${yOf(l.m)}px"></div>`).join('')}
+   <div class="moon" style="bottom:${yOf(D.goal_m)-37}px"></div>
+   <div class="ground"></div>
+   ${towers.map((t,i)=>{const h=Math.max(8,yOf(t.meters)-BASE+12);const x=20+i*64;return `
+    <div class="tower" id="tw-${esc(t.id)}" data-id="${esc(t.id)}" style="left:${x}px;height:${H}px">
+     <div class="stack" style="position:absolute;bottom:${BASE-12}px;height:${h}px;background-image:url(torres/torre-${shirt(t).toLowerCase()}.webp)"></div>
+     <div class="ttop" style="bottom:${BASE-12+h}px;transform:none">${crestHTML(t)}${fmtM(t.meters)}</div>
+    </div>
+    <div class="base" style="left:${x}px">${i+1}º ${esc(t.short||t.name)}</div>`}).join('')}
+  </div></div>
+ </div>
+ <p class="scale-note">A altura das torres está em escala comprimida, pra caber da grama até a Lua.</p>
+ <h2>Ranking</h2>
+ <ol class="rank" id="rank">${(showAll?TEAMS:TEAMS.slice(0,20)).map((t,i)=>`
+  <li data-id="${esc(t.id)}"><span class="pos">${i+1}</span>${crestHTML(t)}<span class="nm">${esc(t.name)}<small>${fmtInt(t.torcedores)} comentários na torre · ${fmtInt(t.pessoas)} torcedores</small></span><span class="mt">${fmtM(t.meters)}<small>${t.meters>=1000?fmtInt(t.meters)+' m':''}</small></span></li>`).join('')}</ol>
+ ${TEAMS.length>20&&!showAll?`<button class="more" id="more">Ver todas as ${TEAMS.length} torcidas</button>`:''}
+ <h2>Como funciona</h2>
+ <div class="info">
+  • Comenta o nome do teu time no Reels da corrida. Cada comentário vira um torcedor de <b>2 metros</b> na torre do time que tu escreveu.<br>
+  • Vale até <b>${D.per_person_limit} comentários por pessoa</b>, somando todos os episódios da corrida.<br>
+  • Comentário sem time, com dois times ou com nome duvidoso fica de fora.<br>
+  • Vence a primeira torcida que chegar na Lua (384.400 km).<br>
+  <span style="opacity:.8">Já lemos ${fmtInt(tot.total)} comentários nos episódios da corrida.</span>
+ </div>
+ <section class="past" id="past"><h2>Competições passadas</h2><div class="info" id="pastlist"></div></section>
+ <div class="spacer"></div>`;
+ document.getElementById('cta').href=D.latest_reel||'https://www.instagram.com/'+(CONFIG.INSTAGRAM||'');
+ if(ended)document.getElementById('cta').innerHTML='🏆 Ver o Reels da final';
+ app.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('click',()=>focusTeam(el.dataset.id)));
+ const more=document.getElementById('more');if(more)more.onclick=()=>{showAll=true;render()};
+ if(sel)highlight(sel);
+}
+function highlight(id){document.querySelectorAll('.tower,.rank li,.chip').forEach(e=>e.classList.toggle(e.classList.contains('chip')?'on':'hl',e.dataset.id===id))}
+function focusTeam(id){
+ sel=id;highlight(id);
+ const i=TEAMS.findIndex(t=>t.id===id),t=TEAMS[i];if(!t)return;
+ const tw=document.getElementById('tw-'+id),lane=document.getElementById('lane');
+ if(tw&&lane){lane.scrollLeft=Math.max(0,tw.offsetLeft-lane.clientWidth/2+28);
+  const top=tw.querySelector('.ttop').getBoundingClientRect().top+window.scrollY-140;window.scrollTo({top:Math.max(0,top),behavior:'smooth'});}
+ let msg;
+ if(i===0){const left=Math.max(0,D.goal_m-t.meters);msg=`Na liderança! 🚀 Faltam ${fmtM(left)} pra chegar na Lua.`+(TEAMS[1]?` Vantagem de ${fmtM(t.meters-TEAMS[1].meters)} sobre o ${esc(TEAMS[1].name)}.`:'');}
+ else{const f=TEAMS[i-1];const gap=f.meters-t.meters;const need=Math.floor(gap/D.meters_per_comment)+1;msg=`Faltam <b>${fmtM(gap+D.meters_per_comment)}</b> pra passar o ${esc(f.name)} — são <b>${fmtInt(need)} comentários</b>.`;}
+ if(!tw)msg+=' (Essa torre ainda está fora do desenho; aparece no ranking.)';
+ const sh=document.getElementById('sheet');
+ sh.innerHTML=`${crestHTML(t)}<div><b>${i+1}º ${esc(t.name)} · ${fmtM(t.meters)}</b><p>${msg}</p></div><button class="x" aria-label="Fechar">×</button>`;
+ sh.classList.add('on');sh.querySelector('.x').onclick=()=>sh.classList.remove('on');
+}
+async function load(){
+ try{
+  D=await rpc('public_competition',{});
+  if(!D){document.getElementById('app').innerHTML='<div class="load">Nenhuma competição no ar agora.</div>';return}
+  TEAMS=(D.teams||[]).filter(t=>t.torcedores>0);
+  render();
+  const id=new URLSearchParams(location.search).get('time');if(id&&TEAMS.some(t=>t.id===id))setTimeout(()=>focusTeam(id),300);
+  rpc('public_competitions_past').then(p=>{if(Array.isArray(p)&&p.length){const box=document.getElementById('past');box.style.display='block';document.getElementById('pastlist').innerHTML=p.map(c=>`🏆 <b>${esc(c.name)}</b> — campeão: ${esc((TEAMS.find(t=>t.id===c.champion_team_id)||{}).name||c.champion_team_id||'?')}`).join('<br>')}}).catch(()=>{});
+ }catch(e){document.getElementById('app').innerHTML='<div class="load">Não deu pra carregar agora. Tenta de novo em instantes.</div>'}
+}
+load();
+})();
+</script>
+</body>
+</html>
